@@ -106,10 +106,10 @@ h1 .hl { background: linear-gradient(90deg, var(--g1), var(--g2)); -webkit-backg
   --mx: 50%; --my: 50%; --pad: 28px;
   flex: 1 1 400px; min-width: 0; position: relative; overflow: hidden; text-decoration: none; color: var(--ink);
   background: radial-gradient(560px 280px at 0% 0%, var(--wash), transparent 70%), var(--glass);
-  border: 1px solid var(--glass-border); border-radius: 34px; padding: var(--pad);
+  border: 1px solid var(--glass-border); border-radius: 34px; padding: 0;
   backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: 0 26px 60px -18px var(--shadow);
-  display: flex; flex-direction: column; gap: 14px; transform-style: preserve-3d;
+  display: grid; grid-template-rows: 1fr 1fr; min-height: 480px; transform-style: preserve-3d;
   transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, border-color .5s, background-color .5s;
 }
 .choice.sun  { --c1: #FFB627; --c2: #FF6B4A; --wash: rgba(255,182,39,.26); }
@@ -123,14 +123,40 @@ h1 .hl { background: linear-gradient(90deg, var(--g1), var(--g2)); -webkit-backg
 .choice:hover::after, .choice:focus-visible::after { opacity: 1; }
 .choice:hover, .choice:focus-visible { box-shadow: 0 38px 74px -16px var(--shadow); }
 .choice > * { position: relative; z-index: 1; }
-.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.icon-tile { width: 132px; height: 132px; border-radius: 38px; background: var(--tile); display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 30px -12px var(--shadow); animation: floaty 4.5s ease-in-out infinite; }
-.icon-tile svg { width: 112px; height: 112px; overflow: visible; }
 @keyframes floaty { 50% { transform: translateY(-6px) rotate(-1.5deg); } }
-.badge { font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--pill); border: 1px solid var(--glass-border); color: var(--muted); white-space: nowrap; }
+.badge { font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--pill); border: 1px solid var(--glass-border); color: var(--muted); white-space: nowrap; position: absolute; top: 16px; right: 16px; z-index: 2; }
+/* top half: animated art that fades into the content below */
+.hero { --art: 150px; position: relative; display: grid; place-items: end center; padding: 22px 0 62px;
+  background: linear-gradient(160deg, var(--h1), var(--h2)), var(--tile);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
+.choice.sun  { --h1: rgba(255,182,39,.42); --h2: rgba(255,107,74,.20); }
+.choice.trip { --h1: rgba(43,179,200,.42); --h2: rgba(123,108,246,.24); }
+.hero::before { content: ""; position: absolute; left: 50%; top: 42%; width: 220px; height: 220px; border-radius: 50%; transform: translate(-50%, -55%);
+  background: radial-gradient(circle, rgba(255,255,255,.6), transparent 65%); opacity: .75; }
+[data-theme="dusk"] .hero::before, [data-theme="night"] .hero::before { opacity: .22; }
+.art { position: relative; transform-origin: bottom center; transition: transform .4s cubic-bezier(.3,1.4,.5,1); }
+.art svg { display: block; width: var(--art); height: var(--art); overflow: visible; }
+.choice:hover .art { transform: scale(1.07); }
+/* scenery behind the art */
+.scenery { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.scenery > * { position: absolute; left: 0; right: 0; }
+.scenery svg { display: block; width: 100%; }
+.hills { bottom: calc(56px + var(--art) * .1); height: 110px; }
+.poles { bottom: calc(56px + var(--art) * .1); height: 38px; opacity: .55;
+  background: repeating-linear-gradient(90deg, rgba(27,36,48,.55) 0 3px, transparent 3px 76px); background-size: 76px 38px; animation: poles 1.6s linear infinite; }
+@keyframes poles { to { background-position-x: -76px; } }
+.road { bottom: calc(28px + var(--art) * .1); height: 28px; background: linear-gradient(#3A4756, #2B3744); border-top: 2px solid rgba(255,255,255,.28); }
+.road i { position: absolute; left: 0; right: 0; top: 11px; height: 3px; opacity: .8;
+  background: repeating-linear-gradient(90deg, #fff 0 18px, transparent 18px 36px); background-size: 36px 3px; animation: roadmove .5s linear infinite; }
+@keyframes roadmove { to { background-position-x: -36px; } }
+.verge { bottom: 0; height: calc(28px + var(--art) * .1); background: linear-gradient(rgba(150,90,30,.32), transparent); }
+.peaks { bottom: calc(40px + var(--art) * .1); height: 140px; }
+.ground { bottom: 0; height: calc(40px + var(--art) * .1); background: rgba(18,92,108,.5); }
+/* bottom half: content and button */
+.body { display: flex; flex-direction: column; gap: 10px; padding: 0 var(--pad) var(--pad); margin-top: -26px; }
 .choice h2 { margin: 8px 0 0; font-size: 34px; letter-spacing: -.03em; line-height: 1.08; }
 .choice p { margin: 0; color: var(--muted); font-size: 16.5px; max-width: 34ch; }
-.foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; }
+.foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; }
 .go { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 24px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: 0 10px 22px -8px var(--accent); }
 .go .arrow { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.28); display: grid; place-items: center; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
 .go svg { width: 18px; height: 18px; }
@@ -212,8 +238,8 @@ dialog::backdrop { background: rgba(8,12,18,.5); backdrop-filter: blur(6px); }
   .themes .label { display: none; }
   .themes button { width: 26px; height: 26px; }
   .choice { --pad: 22px; border-radius: 28px; }
-  .icon-tile { width: 112px; height: 112px; border-radius: 32px; }
-  .icon-tile svg { width: 94px; height: 94px; }
+  .hero { --art: 126px; }
+  .choice { min-height: 470px; }
   .choice h2 { font-size: 29px; }
   .dock .long { display: none; } .dock .short { display: inline; } .dock button { padding-right: 16px; }
 }
@@ -264,8 +290,17 @@ dialog::backdrop { background: rgba(8,12,18,.5); backdrop-filter: blur(6px); }
 
       <!-- Sit in Shade -->
       <a class="choice sun rise" style="--d:.25s" href="#sit-in-shade" data-soon>
-        <div class="top">
-          <div class="icon-tile">
+        <div class="hero">
+          <div class="scenery" aria-hidden="true">
+            <svg class="hills" viewBox="0 0 400 110" preserveAspectRatio="none">
+              <path d="M0 70 C50 40 100 60 160 45 C220 30 280 60 340 42 C370 34 390 44 400 48 L400 110 L0 110Z" fill="rgba(255,140,60,.28)"/>
+              <path d="M0 88 C60 64 120 92 190 76 C260 60 330 90 400 70 L400 110 L0 110Z" fill="rgba(214,98,40,.38)"/>
+            </svg>
+            <div class="poles"></div>
+            <div class="verge"></div>
+            <div class="road"><i></i></div>
+          </div>
+          <div class="art">
             <!-- A bus on the move: spinning tyres, windows slipping into shade -->
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <defs>
@@ -304,15 +339,33 @@ dialog::backdrop { background: rgba(8,12,18,.5); backdrop-filter: blur(6px); }
           </div>
           <span class="badge">Works worldwide</span>
         </div>
+        <div class="body">
         <h2>Sit in Shade</h2>
         <p>Know which side of the bus stays out of the sun.</p>
         <div class="foot"><span class="go">Start <span class="arrow"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9H14M9.5 4.5L14 9L9.5 13.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></div>
+        </div>
       </a>
 
       <!-- Solo Trip Planner -->
       <a class="choice trip rise" style="--d:.38s" href="#solo-trip-planner" data-soon>
-        <div class="top">
-          <div class="icon-tile">
+        <div class="hero">
+          <div class="scenery" aria-hidden="true">
+            <svg class="peaks" viewBox="0 0 400 140" preserveAspectRatio="none">
+              <g class="cloud" fill="rgba(255,255,255,.75)">
+                <ellipse cx="70" cy="24" rx="30" ry="7"/><ellipse cx="95" cy="19" rx="20" ry="6"/><ellipse cx="305" cy="34" rx="26" ry="6"/>
+              </g>
+              <path d="M0 100 L52 52 L84 82 L140 24 L200 86 L250 48 L312 92 L360 58 L400 80 L400 140 L0 140Z" fill="rgba(31,122,140,.26)"/>
+              <path d="M140 24 L126 43 L134 39 L140 47 L148 39 L155 43Z" fill="rgba(255,255,255,.7)"/>
+              <path d="M0 112 C60 90 110 108 170 98 C230 88 290 110 400 92 L400 140 L0 140Z" fill="rgba(31,122,140,.38)"/>
+              <path d="M0 126 C70 108 140 128 220 118 C300 108 350 128 400 116 L400 140 L0 140Z" fill="rgba(18,92,108,.5)"/>
+              <g fill="rgba(10,56,66,.6)">
+                <polygon points="36,100 43,124 29,124"/><polygon points="52,106 58,126 46,126"/>
+                <polygon points="340,98 348,124 332,124"/><polygon points="362,104 369,126 355,126"/><polygon points="380,108 386,128 374,128"/>
+              </g>
+            </svg>
+            <div class="ground"></div>
+          </div>
+          <div class="art">
             <!-- One traveller with a backpack walking toward the pin -->
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle class="sun-pulse" cx="22" cy="20" r="9" fill="#FFB627"/>
@@ -335,9 +388,11 @@ dialog::backdrop { background: rgba(8,12,18,.5); backdrop-filter: blur(6px); }
           </div>
           <span class="badge">India first</span>
         </div>
+        <div class="body">
         <h2>Solo Trip Planner</h2>
         <p>Route, stops, weather and sun glare, all in one plan.</p>
         <div class="foot"><span class="go">Plan <span class="arrow"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9H14M9.5 4.5L14 9L9.5 13.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></div>
+        </div>
       </a>
     </div>
   </main>
