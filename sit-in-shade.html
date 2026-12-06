@@ -30,6 +30,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 .leaflet-control-attribution{font-size:10px;background:var(--glass)!important;color:var(--muted)!important;border-radius:8px 0 0 0;backdrop-filter:blur(8px)}
 .leaflet-control-attribution a{color:var(--muted)!important}
 .leaflet-control-zoom{display:none}
+#map.inv .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.75) brightness(.9)}
 .rt{stroke:var(--route);stroke-width:5;stroke-linecap:round;fill:none;stroke-dasharray:1 11;animation:march 1s linear infinite;filter:drop-shadow(0 2px 6px var(--shadow))}
 .rt.solid{stroke-dasharray:none;animation:none;opacity:.9}
 @keyframes march{to{stroke-dashoffset:-12}}
@@ -121,7 +122,7 @@ header>*{pointer-events:auto}
 /* route stat + toast */
 .stat{position:fixed;z-index:9;top:76px;right:14px;display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;animation:up .5s both}
 .stat.on{display:flex}.stat svg{width:18px;height:18px;color:var(--accent)}
-.toast{position:fixed;z-index:30;left:50%;top:14px;transform:translate(-50%,-90px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .4s cubic-bezier(.3,1.4,.5,1);box-shadow:0 14px 30px var(--shadow);white-space:nowrap}
+.toast{position:fixed;z-index:30;left:50%;top:14px;transform:translate(-50%,-90px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .4s cubic-bezier(.3,1.4,.5,1);box-shadow:0 14px 30px var(--shadow);white-space:normal;text-align:center;max-width:min(92vw,420px)}
 .toast.show{transform:translate(-50%,0)}
 
 /* mobile: bottom sheet */
@@ -369,6 +370,7 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--surface) inset;-webki
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>window.L||document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},root=document.documentElement;
@@ -383,9 +385,12 @@ function theme(n){root.setAttribute('data-theme',n);document.querySelector('meta
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){theme(b.dataset.t)}});
 
 /* ---- map ---- */
+var CARTO_KEY=''; /* optional: free key from carto.com/basemaps/apikey. Leave empty to use OpenStreetMap tiles */
 function tileSet(n){if(!map||!window.L)return;var d=(n==='dusk'||n==='night');
  if(tiles)map.removeLayer(tiles);
- tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(d?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(map)}
+ var u=CARTO_KEY?'https://basemaps.cartocdn.com/rastertiles/'+(d?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(CARTO_KEY):'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+ map.getContainer().classList.toggle('inv',d&&!CARTO_KEY);
+ tiles=L.tileLayer(u,{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'+(CARTO_KEY?' · © CARTO':'')+' · Routing by OSRM'}).addTo(map)}
 if(window.L){map=L.map('map',{zoomControl:false,center:[20,10],zoom:2,worldCopyJump:true});}
 var saved;try{saved=localStorage.getItem('sis-theme')}catch(e){}
 theme(metas[saved]?saved:(matchMedia('(prefers-color-scheme: dark)').matches?'night':'sunrise'));
@@ -431,11 +436,18 @@ function wire(key,id){var inp=$(id),ul=$('sg-'+id),fld=inp.closest('.field'),t,s
  return pick}
 var pickFrom=wire('from','from'),pickTo=wire('to','to');
 
-$('locate').onclick=function(){if(!navigator.geolocation){say('Location is not available');return}
- say('Finding you…');navigator.geolocation.getCurrentPosition(function(p){var ll=[p.coords.latitude,p.coords.longitude];
+$('locate').onclick=function(){
+ if(!navigator.geolocation){say('Location is not available in this browser');return}
+ if(window.isSecureContext===false){say('Location only works on a secure (https) page');return}
+ say('Finding you…');
+ function ok(p){var ll=[p.coords.latitude,p.coords.longitude];
   fetch('https://photon.komoot.io/reverse?lang=en&lat='+ll[0]+'&lon='+ll[1]).then(function(r){return r.json()}).then(function(j){
-   var f=j.features&&j.features[0];pickFrom(f?{name:fmt(f).name,ll:ll}:{name:'My location',ll:ll})}).catch(function(){pickFrom({name:'My location',ll:ll})})},
-  function(){say('Could not get your location')},{timeout:8000})};
+   var f=j.features&&j.features[0];pickFrom(f?{name:fmt(f).name,ll:ll}:{name:'My location',ll:ll})}).catch(function(){pickFrom({name:'My location',ll:ll})})}
+ function fail(e,again){
+  if(e&&e.code===1){say('Location is blocked. Allow it for this site in your browser settings, then try again');return}
+  if(!again){navigator.geolocation.getCurrentPosition(ok,function(e2){fail(e2,true)},{enableHighAccuracy:true,timeout:15000,maximumAge:0});return}
+  say(e&&e.code===2?'Your device could not work out its position. Turn on location services':'Finding you took too long. Try again')}
+ navigator.geolocation.getCurrentPosition(ok,function(e){fail(e,false)},{enableHighAccuracy:false,timeout:10000,maximumAge:300000})};
 
 $('swap').onclick=function(){var b=$('swap');b.classList.toggle('spin');
  var a=$('from').value;$('from').value=$('to').value;$('to').value=a;
@@ -571,7 +583,7 @@ setInterval(function(){if(!S.from||!S.to)S.dur=null;var sig=[S.from,S.to,D.value
 function upd(){var ok=!!(S.from&&S.to);$('go').disabled=!ok;
  $('hint').textContent=ok?'Ready when you are':(S.from?'Now choose a destination':'Pick a start and a destination to continue');
  if(ok)drawRoute();else{if(line&&map){map.removeLayer(line);line=null}$('stat').classList.remove('on')}}
-var tm;function say(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('show')},2400)}
+var tm;function say(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('show')},m.length>32?4500:2400)}
 $('go').onclick=function(){
  var detail={from:{name:S.fromName,lat:S.from[0],lon:S.from[1]},to:{name:S.toName,lat:S.to[0],lon:S.to[1]},date:D.value,time:T.value};
  document.dispatchEvent(new CustomEvent('sis:search',{detail:detail})); /* result section hooks in here */
