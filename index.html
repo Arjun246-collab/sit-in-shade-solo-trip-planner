@@ -485,17 +485,29 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .themes button[data-theme-btn] svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .themes button[data-theme-btn][aria-pressed="true"]{transform:none;box-shadow:none;background:var(--accent);color:var(--on-accent)}
 @media (max-width:560px){.themes button[data-theme-btn]{width:34px;height:30px}}
-/* Background accent: the sun's route over a bus */
-.intro { position: relative; }
-.deco { position: absolute; left: 0; right: 0; top: -46px; width: 100%; height: calc(100% + 52px); z-index: -1; pointer-events: none; overflow: visible; }
-.deco .ln { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
-.deco .dots { stroke-width: 2.2; stroke-dasharray: 1 10; opacity: .26; }
-.deco .base { stroke-width: 1.2; opacity: .12; }
-.deco .end  { stroke-width: 1.5; opacity: .26; }
-.deco .bus  { stroke-width: 1.6; opacity: .3; }
-.deco .ring { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: .4; }
-.deco .sunc { fill: var(--accent); opacity: .9; }
-@media (max-width: 900px), (max-height: 760px) { .deco { display: none; } }
+
+/* ===== Background only: window-blind shadows + paper grain (no glowing blobs, no dot grid) ===== */
+.orb { display: none; }
+.grid { opacity: 1; filter: blur(1px);
+  background-image: repeating-linear-gradient(112deg, transparent 0 56px, color-mix(in srgb, var(--ink) 5%, transparent) 56px 112px);
+  background-size: auto;
+  -webkit-mask-image: radial-gradient(ellipse 95% 85% at 100% 0%, #000 0%, transparent 74%);
+  mask-image: radial-gradient(ellipse 95% 85% at 100% 0%, #000 0%, transparent 74%); }
+.bg::after { content: ""; position: absolute; inset: 0; opacity: .05; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+[data-theme="night"] .bg::after { opacity: .08; mix-blend-mode: screen; }
+
+/* ===== Background accent: the sun's route threads behind the "No login needed" chip ===== */
+.chip { position: relative; }
+.deco { --dw: min(996px, calc(100vw - 44px)); position: absolute; left: 50%; top: 50%; width: var(--dw); height: calc(var(--dw) * .14);
+  transform: translate(-50%, -28.57%); z-index: -1; pointer-events: none; display: block; color: var(--ink); }
+.deco svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.deco path { fill: none; stroke: currentColor; stroke-width: 2px; stroke-dasharray: 1 8; stroke-linecap: round; opacity: .3; vector-effect: non-scaling-stroke; }
+.deco .dt { position: absolute; top: 85.7%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border: 1.5px solid currentColor; border-radius: 50%; opacity: .3; }
+.deco .dt.a { left: 6%; } .deco .dt.b { left: 94%; }
+.deco .sun { position: absolute; left: 83%; top: 60.7%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+.deco .bus { position: absolute; left: 17%; top: 60.7%; width: 30px; height: 16px; margin: -14px 0 0 -15px; transform: rotate(-15deg); opacity: .4; }
+.deco .bus svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 </style>
 </head>
 <body>
@@ -521,14 +533,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 
   <main>
     <div class="intro rise" style="--d:.1s">
-      <svg class="deco" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-  <path class="ln dots" d="M60 232 Q500 -152 940 232"/>
-  <path class="ln base" d="M24 232 H370 M630 232 H976"/>
-  <circle class="ln end" cx="60" cy="232" r="5"/><circle class="ln end" cx="940" cy="232" r="5"/>
-  <g class="ln bus"><rect x="150" y="202" width="48" height="22" rx="5"/><path d="M150 212 H198M162 202 V212M176 202 V212M188 202 V212"/><circle cx="164" cy="226" r="4"/><circle cx="186" cy="226" r="4"/></g>
-  <circle class="ring" cx="799" cy="129" r="23"/><circle class="sunc" cx="799" cy="129" r="12"/>
-</svg>
-      <span class="chip"><i></i>No login needed</span>
+      <span class="chip"><i></i>No login needed<span class="deco" aria-hidden="true"><svg viewBox="0 0 1000 140" preserveAspectRatio="none"><path d="M60 120 Q500 -40 940 120"/></svg><span class="dt a"></span><span class="dt b"></span><span class="sun"></span><span class="bus"><svg viewBox="0 0 30 16"><rect x="1" y="1" width="28" height="11" rx="3"/><path d="M1 6H29M8 1V6M15 1V6M22 1V6"/><circle cx="8" cy="13" r="2.2"/><circle cx="22" cy="13" r="2.2"/></svg></span></span></span>
       <h1>Find your <span class="hl">perfect</span> seat. Plan your trip.</h1>
       <p>Pick one to get started.</p>
     </div>
