@@ -485,6 +485,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .themes button[data-theme-btn] svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .themes button[data-theme-btn][aria-pressed="true"]{transform:none;box-shadow:none;background:var(--accent);color:var(--on-accent)}
 @media (max-width:560px){.themes button[data-theme-btn]{width:34px;height:30px}}
+/* Background accent: the sun's route over a bus */
+.intro { position: relative; }
+.deco { position: absolute; left: 0; right: 0; top: -46px; width: 100%; height: calc(100% + 52px); z-index: -1; pointer-events: none; overflow: visible; }
+.deco .ln { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.deco .dots { stroke-width: 2.2; stroke-dasharray: 1 10; opacity: .26; }
+.deco .base { stroke-width: 1.2; opacity: .12; }
+.deco .end  { stroke-width: 1.5; opacity: .26; }
+.deco .bus  { stroke-width: 1.6; opacity: .3; }
+.deco .ring { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: .4; }
+.deco .sunc { fill: var(--accent); opacity: .9; }
+@media (max-width: 900px), (max-height: 760px) { .deco { display: none; } }
 </style>
 </head>
 <body>
@@ -510,6 +521,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 
   <main>
     <div class="intro rise" style="--d:.1s">
+      <svg class="deco" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+  <path class="ln dots" d="M60 232 Q500 -152 940 232"/>
+  <path class="ln base" d="M24 232 H370 M630 232 H976"/>
+  <circle class="ln end" cx="60" cy="232" r="5"/><circle class="ln end" cx="940" cy="232" r="5"/>
+  <g class="ln bus"><rect x="150" y="202" width="48" height="22" rx="5"/><path d="M150 212 H198M162 202 V212M176 202 V212M188 202 V212"/><circle cx="164" cy="226" r="4"/><circle cx="186" cy="226" r="4"/></g>
+  <circle class="ring" cx="799" cy="129" r="23"/><circle class="sunc" cx="799" cy="129" r="12"/>
+</svg>
       <span class="chip"><i></i>No login needed</span>
       <h1>Find your <span class="hl">perfect</span> seat. Plan your trip.</h1>
       <p>Pick one to get started.</p>
