@@ -11,8 +11,6 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root,[data-theme="sunrise"]{--bg:#FBF7EF;--ink:#1B2430;--muted:#4A5563;--accent:#F2A93B;--on-accent:#1B2430;--glass:rgba(255,255,255,.78);--glass-border:rgba(27,36,48,.10);--g1:#D97706;--g2:#B45309;--shadow:rgba(120,80,10,.22);--surface:#fff;--route:#D97706}
-[data-theme="shade"]{--bg:#E7F1F3;--ink:#0E2A31;--muted:#36525A;--accent:#1F7A8C;--on-accent:#fff;--glass:rgba(255,255,255,.74);--glass-border:rgba(14,42,49,.12);--g1:#1F7A8C;--g2:#0F5566;--shadow:rgba(10,60,72,.25);--surface:#fff;--route:#1F7A8C}
-[data-theme="dusk"]{--bg:#2A2140;--ink:#F5F0FF;--muted:#CFC5EA;--accent:#FF9F6B;--on-accent:#1B1030;--glass:rgba(54,43,82,.78);--glass-border:rgba(255,255,255,.14);--g1:#FFB27F;--g2:#FF7A9C;--shadow:rgba(0,0,0,.5);--surface:#362B52;--route:#FF9F6B}
 [data-theme="night"]{--bg:#0D141C;--ink:#EAF0F6;--muted:#A9B7C6;--accent:#F2A93B;--on-accent:#1B2430;--glass:rgba(23,34,46,.8);--glass-border:rgba(255,255,255,.10);--g1:#F2A93B;--g2:#FFD36B;--shadow:rgba(0,0,0,.6);--surface:#17222E;--route:#F2A93B}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
@@ -52,8 +50,6 @@ header>*{pointer-events:auto}
 .themes{display:flex;gap:9px;padding:7px 10px;border-radius:999px}
 .themes button{width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .themes button[aria-pressed="true"]{transform:scale(1.15);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
-.sw-sunrise{background:linear-gradient(135deg,#FBF7EF 50%,#F2A93B 50%)}.sw-shade{background:linear-gradient(135deg,#E7F1F3 50%,#1F7A8C 50%)}.sw-dusk{background:linear-gradient(135deg,#2A2140 50%,#FF9F6B 50%)}.sw-night{background:linear-gradient(135deg,#0D141C 50%,#F2A93B 50%)}
-
 /* panel */
 .panel{position:fixed;z-index:10;left:14px;top:76px;width:410px;max-height:calc(100svh - 92px);overflow-y:auto;border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:16px;scrollbar-width:none;animation:up .8s cubic-bezier(.2,.8,.2,1) both}
 .panel::-webkit-scrollbar{display:none}
@@ -108,7 +104,7 @@ header>*{pointer-events:auto}
 .dt label:focus-within{border-color:var(--accent)}
 .dt svg{width:18px;height:18px;color:var(--accent);flex:none}
 .dt input{border:0;background:transparent;width:100%;min-width:0;font-weight:600;font-size:15px;color-scheme:light}
-[data-theme="dusk"] .dt input,[data-theme="night"] .dt input{color-scheme:dark}
+[data-theme="night"] .dt input{color-scheme:dark}
 .tz{margin:8px 2px 0;font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .tz svg{width:14px;height:14px}
 
@@ -296,16 +292,34 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--surface) inset;-webki
 .scene[data-ph="n"] .gnd em{color:#ffd27a}
 .scene[data-ph="n"] .hz{background:rgba(255,255,255,.28)}
 .scene[data-ph="n"] .pth{stroke:rgba(255,255,255,.55)}
+/* two themes + back button */
+.themes{gap:2px;padding:4px}
+.themes button{width:38px;height:34px;border-radius:999px;display:grid;place-items:center;background:transparent;color:var(--muted);transition:background-color .25s,color .25s}
+.themes button svg{width:18px;height:18px}
+.themes button[aria-pressed="true"]{transform:none;box-shadow:none;background:var(--accent);color:var(--on-accent)}
+.back i svg{transition:transform .25s}
+.back:hover i svg{transform:translateX(-3px)}
+/* only the sun is interactive */
+.scene{cursor:default;touch-action:auto}
+.scene.drag{cursor:default}
+.scene:focus-visible{outline:none}
+.orb{pointer-events:auto;cursor:grab;touch-action:none;outline:none;transition:transform .2s}
+.orb::before{content:"";position:absolute;inset:-16px;border-radius:50%}
+.orb:hover{transform:scale(1.1)}
+.scene.drag .orb{cursor:grabbing;transform:scale(1.15)}
+.orb:focus-visible{outline:3px solid var(--accent);outline-offset:6px}
 </style>
 </head>
 <body>
 <div id="map" aria-label="Route map"></div>
 
 <header>
-  <a class="brand pill" href="index.html" aria-label="Back to home"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i><span>Sit in Shade</span></a>
+ <a class="brand pill back" href="index.html" aria-label="Back to home"><i><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></i><span>Sit in Shade</span></a>
   <div class="themes pill" role="group" aria-label="Choose a theme">
-    <button class="sw-sunrise" data-t="sunrise" aria-label="Sunrise"></button><button class="sw-shade" data-t="shade" aria-label="Shade"></button><button class="sw-dusk" data-t="dusk" aria-label="Dusk"></button><button class="sw-night" data-t="night" aria-label="Night"></button>
+    <button data-t="sunrise" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button data-t="night" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   </div>
+</header>
 </header>
 
 <div class="stat pill" id="stat" role="status"><svg viewBox="0 0 24 24"><path d="M5 19c0-7 7-4 7-9 0-3 6-2 6-6"/><circle cx="5" cy="19" r="1.8"/><circle cx="18" cy="4" r="1.8"/></svg><span id="statTxt"></span></div>
@@ -338,10 +352,10 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--surface) inset;-webki
 
   <div class="when">
     <div class="whead"><span>Departure</span><span class="tag" id="tag">Daytime</span></div>
-    <div class="scene" id="scene" role="slider" tabindex="0" aria-label="Departure time. Drag the sun along its route" aria-valuemin="360" aria-valuemax="1080" aria-valuenow="720" aria-valuetext="12:00 PM" data-ph="d" data-k="s">
+    <div class="scene" id="scene" data-ph="d" data-k="s">
       <div class="ly n"></div><div class="ly w"></div><div class="ly d"></div><div class="glow"></div>
       <svg viewBox="0 0 320 150" aria-hidden="true"><path class="pth" id="pth" d="M28 108Q160 -44 292 108"/><path class="trv" id="trv" d="M28 108Q160 -44 292 108"/></svg>
-      <div class="orbw"><div class="orb" id="orb"></div></div>
+      <div class="orbw"><div class="orb" id="orb" tabindex="0" role="slider" aria-label="Departure time. Drag the sun along its route" aria-valuemin="360" aria-valuemax="1080" aria-valuenow="720" aria-valuetext="12:00 PM"></div></div>
       <i class="hz"></i>
       <div class="gnd"><span><b>Sunrise</b>East · 6 AM</span><em>Drag the sun</em><span class="r"><b>Sunset</b>West · 6 PM</span></div>
       <b class="rd" id="rd">12:00 PM</b>
@@ -376,7 +390,7 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--surface) inset;-webki
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},root=document.documentElement;
-var metas={sunrise:'#FBF7EF',shade:'#E7F1F3',dusk:'#2A2140',night:'#0D141C'};
+var metas={sunrise:'#FBF7EF',night:'#0D141C'};
 var S={from:null,to:null,fromName:'',toName:''},map,tiles,mk={},line;
 var mobile=function(){return innerWidth<=620};
 
@@ -395,7 +409,7 @@ function tileSet(n){if(!map||!window.L)return;var d=(n==='dusk'||n==='night');
  tiles=L.tileLayer(u,{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'+(CARTO_KEY?' · © CARTO':'')+' · Routing by OSRM'}).addTo(map)}
 if(window.L){map=L.map('map',{zoomControl:false,center:[20,10],zoom:2,worldCopyJump:true});}
 var saved;try{saved=localStorage.getItem('sis-theme')}catch(e){}
-theme(metas[saved]?saved:(matchMedia('(prefers-color-scheme: dark)').matches?'night':'sunrise'));
+theme(saved==='night'||saved==='dusk'?'night':saved==='sunrise'||saved==='shade'?'sunrise':(matchMedia('(prefers-color-scheme: dark)').matches?'night':'sunrise'));
 
 function marker(k,ll){if(!map)return;if(mk[k])map.removeLayer(mk[k]);
  mk[k]=L.marker(ll,{icon:L.divIcon({className:'',html:k==='to'?'<div class="mk end"></div>':'<div class="mk bus">'+ICON.bus+'</div>',iconSize:[0,0]})}).addTo(map)}
@@ -486,17 +500,17 @@ var SC=(function(){var sc=$('scene'),pa=$('pth'),tr=$('trv'),orb=$('orb'),len=0,
  function at(e){var l=L();if(!l)return;var r=sc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,lo=0,hi=1,i,mid;
   for(i=0;i<14;i++){mid=(lo+hi)/2;if(pa.getPointAtLength(mid*l).x<x)lo=mid;else hi=mid}
   setM(Math.round((6+lo*12)*4)*15)}
- sc.addEventListener('pointerdown',function(e){dr=true;sc.classList.add('drag');try{sc.setPointerCapture(e.pointerId)}catch(x){}sc.focus();at(e);e.preventDefault()});
- sc.addEventListener('pointermove',function(e){if(dr)at(e)});
+ orb.addEventListener('pointerdown',function(e){dr=true;sc.classList.add('drag');try{orb.setPointerCapture(e.pointerId)}catch(x){}orb.focus();e.preventDefault()});
+ orb.addEventListener('pointermove',function(e){if(dr)at(e)});
  function end(){dr=false;sc.classList.remove('drag')}
- sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
- sc.addEventListener('keydown',function(e){var c=+T.value.slice(0,2)*60+ +T.value.slice(3,5),d={ArrowLeft:-15,ArrowDown:-15,ArrowRight:15,ArrowUp:15,PageDown:-60,PageUp:60}[e.key];
+ orb.addEventListener('pointerup',end);orb.addEventListener('pointercancel',end);
+ orb.addEventListener('keydown',function(e){var c=+T.value.slice(0,2)*60+ +T.value.slice(3,5),d={ArrowLeft:-15,ArrowDown:-15,ArrowRight:15,ArrowUp:15,PageDown:-60,PageUp:60}[e.key];
   if(d!==undefined){e.preventDefault();setM(c+d)}else if(e.key==='Home'){e.preventDefault();setM(360)}else if(e.key==='End'){e.preventDefault();setM(1080)}});
  return{show:show}})();
 function sunUi(){$('dTxt').textContent=dlabel(D.value);$('tTxt').textContent=tlabel(T.value||'12:00');$('live').style.display=live?'':'none';var v=T.value||'12:00',h=+v.slice(0,2)+(+v.slice(3,5))/60,tag=$('tag'),sc=$('scene'),m=Math.round(h*60);
  var f=(h-6)/12,day=f>=0&&f<=1,low=day&&(f<.17||f>.83);
  sc.dataset.ph=(day&&!low)?'d':(low||(h>=5&&h<6)||(h>18&&h<=19))?'w':'n';
- $('rd').textContent=tlabel(v);sc.setAttribute('aria-valuenow',Math.max(360,Math.min(1080,m)));sc.setAttribute('aria-valuetext',tlabel(v));SC.show(h);
+ $('rd').textContent=tlabel(v);var ob=$('orb');ob.setAttribute('aria-valuenow',Math.max(360,Math.min(1080,m)));ob.setAttribute('aria-valuetext',tlabel(v));SC.show(h);
  tag.dataset.s=low?'glare':day?'day':'night';tag.textContent=low?'Low sun · glare likely':day?'Daytime':'After dark · no glare';
  document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.h==='now'?live:(!live&&c.dataset.h===v.replace(/^0/,''))))})}
 T.oninput=sunUi;
@@ -585,6 +599,8 @@ setInterval(function(){if(!S.from||!S.to)S.dur=null;var sig=[S.from,S.to,D.value
 function upd(){var ok=!!(S.from&&S.to);$('go').disabled=!ok;
  $('hint').textContent=ok?'Ready when you are':(S.from?'Now choose a destination':'Pick a start and a destination to continue');
  if(ok)drawRoute();else{if(line&&map){map.removeLayer(line);line=null}$('stat').classList.remove('on')}}
+var _upd=upd,wasOk=false;
+upd=function(){_upd();var ok=!!(S.from&&S.to);if(ok&&!wasOk)setTimeout(function(){var g=$('go');if(g)g.scrollIntoView({behavior:'smooth',block:'end'})},380);wasOk=ok};
 var tm;function say(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('show')},m.length>32?4500:2400)}
 $('go').onclick=function(){
  var detail={from:{name:S.fromName,lat:S.from[0],lon:S.from[1]},to:{name:S.toName,lat:S.to[0],lon:S.to[1]},date:D.value,time:T.value};

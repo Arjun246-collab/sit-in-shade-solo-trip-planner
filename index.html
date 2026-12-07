@@ -19,24 +19,6 @@
   --g1: #D97706; --g2: #B45309; --shadow: rgba(120,80,10,.18); --pill: rgba(255,255,255,.75);
   --surface: #FFFFFF; --shade-fill: #1F3A44;
 }
-[data-theme="shade"] {
-  --bg: #E7F1F3; --ink: #0E2A31; --muted: #36525A;
-  --accent: #1F7A8C; --on-accent: #FFFFFF;
-  --glass: rgba(255,255,255,.66); --glass-border: rgba(14,42,49,.12);
-  --tile: linear-gradient(145deg, #E3F3F6, #B7DAE1);
-  --orb1: #3FA7B9; --orb2: #A6D8E0; --spot: rgba(31,122,140,.25);
-  --g1: #1F7A8C; --g2: #0F5566; --shadow: rgba(10,60,72,.22); --pill: rgba(255,255,255,.7);
-  --surface: #FFFFFF; --shade-fill: #0E2A31;
-}
-[data-theme="dusk"] {
-  --bg: #2A2140; --ink: #F5F0FF; --muted: #CFC5EA;
-  --accent: #FF9F6B; --on-accent: #1B1030;
-  --glass: rgba(70,56,106,.55); --glass-border: rgba(255,255,255,.14);
-  --tile: linear-gradient(145deg, #5A4784, #3C2F61);
-  --orb1: #FF7A9C; --orb2: #7B5CD6; --spot: rgba(255,159,107,.25);
-  --g1: #FFB27F; --g2: #FF7A9C; --shadow: rgba(0,0,0,.45); --pill: rgba(54,43,82,.75);
-  --surface: #362B52; --shade-fill: #140C26;
-}
 [data-theme="night"] {
   --bg: #0D141C; --ink: #EAF0F6; --muted: #A9B7C6;
   --accent: #F2A93B; --on-accent: #1B2430;
@@ -87,8 +69,6 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .themes button:hover { transform: scale(1.18); }
 .themes button[aria-pressed="true"] { transform: scale(1.12); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
 .sw-sunrise { background: linear-gradient(135deg, #FBF7EF 50%, #F2A93B 50%); }
-.sw-shade   { background: linear-gradient(135deg, #E7F1F3 50%, #1F7A8C 50%); }
-.sw-dusk    { background: linear-gradient(135deg, #2A2140 50%, #FF9F6B 50%); }
 .sw-night   { background: linear-gradient(135deg, #0D141C 50%, #F2A93B 50%); }
 
 main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px; padding: 40px 0 20px; }
@@ -133,7 +113,7 @@ h1 .hl { background: linear-gradient(90deg, var(--g1), var(--g2)); -webkit-backg
 .choice.trip { --h1: rgba(43,179,200,.42); --h2: rgba(123,108,246,.24); }
 .hero::before { content: ""; position: absolute; left: 50%; top: 42%; width: 220px; height: 220px; border-radius: 50%; transform: translate(-50%, -55%);
   background: radial-gradient(circle, rgba(255,255,255,.6), transparent 65%); opacity: .75; }
-[data-theme="dusk"] .hero::before, [data-theme="night"] .hero::before { opacity: .22; }
+[data-theme="night"] .hero::before { opacity: .22; }
 .art { position: relative; transform-origin: bottom center; transition: transform .4s cubic-bezier(.3,1.4,.5,1); }
 .art svg { display: block; width: var(--art); height: var(--art); overflow: visible; }
 .choice:hover .art { transform: scale(1.07); }
@@ -516,8 +496,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
     <div class="themes" role="group" aria-label="Choose a theme">
       <span class="label" id="themeName">Sunrise</span>
       <button class="sw-sunrise" data-theme-btn="sunrise" aria-label="Sunrise theme"></button>
-      <button class="sw-shade" data-theme-btn="shade" aria-label="Shade theme"></button>
-      <button class="sw-dusk" data-theme-btn="dusk" aria-label="Dusk theme"></button>
       <button class="sw-night" data-theme-btn="night" aria-label="Night theme"></button>
     </div>
   </header>
@@ -723,8 +701,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 (function () {
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var names = { sunrise: 'Sunrise', shade: 'Shade', dusk: 'Dusk', night: 'Night' };
-  var metaColors = { sunrise: '#FBF7EF', shade: '#E7F1F3', dusk: '#2A2140', night: '#0D141C' };
+  var names = { sunrise: 'Sunrise', night: 'Dark' };
+  var metaColors = { sunrise: '#FBF7EF', night: '#0D141C' };
 
   function setTheme(name) {
     root.setAttribute('data-theme', name);
