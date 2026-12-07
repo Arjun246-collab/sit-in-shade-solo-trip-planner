@@ -604,8 +604,15 @@ upd=function(){_upd();var ok=!!(S.from&&S.to);if(ok&&!wasOk)setTimeout(function(
 var tm;function say(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('show')},m.length>32?4500:2400)}
 $('go').onclick=function(){
  var detail={from:{name:S.fromName,lat:S.from[0],lon:S.from[1]},to:{name:S.toName,lat:S.to[0],lon:S.to[1]},date:D.value,time:T.value};
- document.dispatchEvent(new CustomEvent('sis:search',{detail:detail})); /* result section hooks in here */
- say('Reading the sun along your route…')};
+ document.dispatchEvent(new CustomEvent('sis:search',{detail:detail}));
+ say('Reading the sun along your route…');
+ var q=new URLSearchParams({
+  fa:S.from[0].toFixed(5), fo:S.from[1].toFixed(5),
+  ta:S.to[0].toFixed(5),   to:S.to[1].toFixed(5),
+  fn:S.fromName||'Start',  tn:S.toName||'Destination',
+  d:D.value, t:T.value
+ });
+ setTimeout(function(){location.href='result.html?'+q.toString()},450)};
 document.addEventListener('click',function(e){if(!e.target.closest('.field,.sugs'))document.querySelectorAll('.sugs').forEach(function(u){u.classList.remove('on')});srch()});
 })();
 </script>
