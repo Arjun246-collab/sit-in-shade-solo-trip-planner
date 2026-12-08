@@ -267,8 +267,19 @@ function show(rt,res,noWx){E=res.E;SEGS=res.segs;SUN={L:res.mins.L>0,R:res.mins.
  var ls=SEGS.map(function(s){var c=s.side==='L'?'var(--cl)':s.side==='R'?'var(--cr)':'color-mix(in srgb,var(--ink) 25%,transparent)',t=s.side==='N'?'No glare':'Sun on the '+sn(s.side),sub=s.side==='N'?(s.why||'Low sun'):(s.alt<20?'Low sun, strong glare':s.mx>=.5?'Direct sun':'Milder sun');return'<li><i style="background:'+c+'"></i><div><b>'+rg(s.t0,s.t1)+'</b><small>'+t+' · '+sub+' · '+dur((s.t1-s.t0)/1e3)+'</small></div></li>'}).join('');
  $('tl').innerHTML='<h2>Glare timeline</h2><p class="eyebrow" style="margin:0;text-transform:none;letter-spacing:0">Which side the sun hits, through your trip</p><div class="bar" role="img" aria-label="Glare timeline">'+bar+'</div><div class="ticks">'+tk+'</div><ul class="ls">'+ls+'</ul>';
  $('tabs').querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-selected',String(b.dataset.v===cur));b.tabIndex=b.dataset.v===cur?0:-1});
- vehicle(cur);$('app').hidden=false;$('ld').classList.add('off')}
+ vehicle(cur);$('app').hidden=false;$('ld').classList.add('off');fitTicks()}
 
+/* glare-bar time labels: hide any that would overlap a neighbour, always keeping the first and last */
+function fitTicks(){var sp=[].slice.call(document.querySelectorAll('#tl .ticks span')),kept=[],G=8;
+ sp.forEach(function(x){x.style.visibility=''});
+ sp.forEach(function(x,i){var r=x.getBoundingClientRect(),lk=kept[kept.length-1];
+  if(lk&&r.left<lk.getBoundingClientRect().right+G){
+   if(i<sp.length-1){x.style.visibility='hidden';return}
+   while(kept.length>1&&r.left<kept[kept.length-1].getBoundingClientRect().right+G)kept.pop().style.visibility='hidden';
+   if(kept.length&&r.left<kept[kept.length-1].getBoundingClientRect().right+G){x.style.visibility='hidden';return}}
+  kept.push(x)})}
+var tkT;addEventListener('resize',function(){clearTimeout(tkT);tkT=setTimeout(fitTicks,120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!$('app').hidden)fitTicks()});
 function S(id,side,kind,o){var f={W:1,A:.3,M:.2}[kind],e=side==='M'?(E.L+E.R)/2:E[side],g=e*f,s={id:id,side:side,kind:kind,g:g,l:glv(g,side,f)};if(o)for(var k in o)s[k]=o[k];reg[id]=s;return s}
 function btn(s,pick){return'<button class="seat l'+s.l+(s.drv?' drvs':'')+'" data-id="'+s.id+'" aria-label="Seat '+s.id+', '+KD[s.kind].toLowerCase()+', '+LV[s.l].toLowerCase()+'">'+IC[s.l]+'<em>'+s.id+'</em>'+(s.id===pick?STAR:'')+'</button>'}
 function chrome(){var lb=E.L>0?(E.L<E.R?1:2):0,rb=E.R>0?1:0,wl=wlv('L'),wr=wlv('R');
