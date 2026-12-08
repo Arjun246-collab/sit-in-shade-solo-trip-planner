@@ -259,7 +259,47 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
  .stage{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 46px),transparent)}
  .panel{padding-top:12px}
 }
+/* ===== date field + calendar sheet (same UI as Sit in Shade) ===== */
+.dfield{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;margin-top:14px}
+.dfield:hover{border-color:var(--accent)}
+.dfield .ficon{color:var(--accent)}.ficon svg{width:22px;height:22px}
+.dfield .chev{width:20px;height:20px;flex:none;color:var(--muted)}
+.dfield svg,.pk svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dv{font-size:17px;font-weight:600;line-height:1.3}
+.pkw{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
+.pkw[hidden]{display:none}
+.pkb{position:absolute;inset:0;background:rgba(6,10,16,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:pkfade .3s both}
+@keyframes pkfade{from{opacity:0}}
+.pk{position:relative;width:min(360px,calc(100% - 24px));display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:28px;background:var(--surface);border:1px solid var(--line);box-shadow:0 40px 90px -20px rgba(0,0,0,.55);animation:pkin .4s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes pkin{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.pkgrab{display:none;width:40px;height:4px;border-radius:4px;background:var(--muted);opacity:.35;margin:-6px auto 0}
+.pkh{display:flex;justify-content:space-between;align-items:center}
+.pkh b{font-family:'Space Grotesk',Inter,sans-serif;font-size:19px;letter-spacing:-.02em}
+.qk{display:flex;gap:8px;margin-bottom:14px}
+.calh{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:10px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cg i{font-style:normal;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+.cd{aspect-ratio:1;border:0;border-radius:50%;background:transparent;cursor:pointer;font:600 14px Inter,sans-serif;color:var(--ink);transition:background-color .2s,transform .2s}
+.cd:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.cd.td{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cd.sel{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 16px -6px var(--accent);transform:scale(1.06)}
+.cd:disabled{opacity:.28;cursor:not-allowed}
+@media (max-width:860px){
+ .pkw{align-items:flex-end}
+ .pk{width:100%;border-radius:28px 28px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:pksheet .45s cubic-bezier(.2,.9,.25,1) both}
+ @keyframes pksheet{from{transform:translateY(100%)}}
+ .pkgrab{display:block}
+ /* flight: bring the sun and plane down into the middle of the scene */
+ #v-flight,.glow,.sunish,.moonish{transition:transform .8s cubic-bezier(.3,1.1,.5,1)}
+ [data-mode="flight"] #v-flight{transform:translateY(140px)}
+ [data-mode="flight"] .glow,[data-mode="flight"] .sunish,[data-mode="flight"] .moonish{transform:translateY(150px)}
+}
+/* first step: Continue sits in the centre */
+.nav.first{justify-content:center}
+.nav.first .bk{display:none}
+.nav.first .btn.go{flex:none;min-width:min(260px,100%)}
 </style>
+
 
 </head>
 <body>
@@ -398,6 +438,14 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   </section>
 </main>
 
+<div class="pkw" id="pkw" hidden>
+  <div class="pkb" id="pkb"></div>
+  <div class="pk" role="dialog" aria-modal="true" aria-labelledby="pkt">
+    <div class="pkgrab" aria-hidden="true"></div>
+    <div class="pkh"><b id="pkt">Leaving on</b><button type="button" class="mini" id="pkx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="pkc"></div>
+  </div>
+</div>
 <script>
 (function(){
 var NEXT='solo-route.html'; /* ← the page that comes after this one */
@@ -447,10 +495,27 @@ function kindP(f){var p=f.properties,k=p.osm_key,v=p.osm_value;if(k==='place'&&/
 function fmtP(f){var p=f.properties,sub=[p.city||p.county,p.state].filter(function(x,i,a){return x&&x!==p.name&&a.indexOf(x)===i}).join(', '),k=kindP(f);return{name:p.name||sub,sub:sub,kind:k,label:LBL[k],ll:f.geometry.coordinates[1]+','+f.geometry.coordinates[0]}}
 function search(q){return fetch('https://photon.komoot.io/api/?limit=10&lang=en&bbox=68.1,6.5,97.4,35.7&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){return(j.features||[]).filter(function(f){return!f.properties.countrycode||f.properties.countrycode==='IN'}).slice(0,6).map(fmtP)})}
 function fld(id,label,ph,val,icon,extra){return '<div class="field'+(val?' filled':'')+'"><span class="ficon">'+icon+'</span><div class="fb"><label for="'+id+'">'+label+'</label><input id="'+id+'" name="solo-'+id+'-q" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-lpignore="true" data-1p-ignore placeholder="'+ph+'" value="'+esc(val).replace(/"/g,'&quot;')+'" role="combobox" aria-expanded="false"></div><button type="button" class="clr" data-for="'+id+'" aria-label="Clear">'+XI+'</button>'+extra+'</div>'}
+/* calendar: same picker as Sit in Shade */
+var cal={y:0,m:0},pkBack=null;
+function p2(n){return(n<10?'0':'')+n}
+function pdate(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])}
+function openCal(){var d=pdate(S.start);cal.y=d.getFullYear();cal.m=d.getMonth();renderCal();pkBack=document.activeElement;$('#pkw').hidden=false}
+function closeCal(){$('#pkw').hidden=true;if(pkBack&&pkBack.focus)pkBack.focus()}
+function renderCal(){var t0=iso(new Date()),y=cal.y,m=cal.m,f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+ var s='<div class="qk"><button type="button" class="chip" data-q="0">Today</button><button type="button" class="chip" data-q="1">Tomorrow</button></div><div class="calh"><button type="button" class="mini" data-nav="-1" aria-label="Previous month">'+P+'<path d="M15 6l-6 6 6 6"/></svg></button><b>'+new Date(y,m,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</b><button type="button" class="mini" data-nav="1" aria-label="Next month">'+P+'<path d="M9 6l6 6-6 6"/></svg></button></div><div class="cg">'+'SMTWTFS'.split('').map(function(x){return '<i>'+x+'</i>'}).join('');
+ for(var i=0;i<f;i++)s+='<span></span>';
+ for(var d=1;d<=n;d++){var k=y+'-'+p2(m+1)+'-'+p2(d);s+='<button type="button" class="cd'+(k===S.start?' sel':'')+(k===t0?' td':'')+'" data-d="'+k+'"'+(k<t0?' disabled':'')+'>'+d+'</button>'}
+ $('#pkc').innerHTML=s+'</div>'}
+$('#pkc').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.nav){var dd=new Date(cal.y,cal.m+ +b.dataset.nav,1),n=new Date();if(dd<new Date(n.getFullYear(),n.getMonth(),1))return;cal.y=dd.getFullYear();cal.m=dd.getMonth();renderCal();return}
+ var v=b.dataset.d;if(b.dataset.q!==undefined){var x=new Date();x.setDate(x.getDate()+ +b.dataset.q);v=iso(x)}
+ if(v){S.start=v;var t=$('#sdt');if(t)t.textContent=fmt(pdate(v));closeCal()}};
+$('#pkb').onclick=closeCal;$('#pkx').onclick=closeCal;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#pkw').hidden)closeCal()});
 var V={
 who:function(){return '<span class="eyebrow">Step 1 · About you</span><h1>Who’s heading <em>out solo?</em></h1><p class="sub">We’ll tune safety tips and stops to you.</p><div class="two"><button class="card" data-g="woman" aria-pressed="'+(S.gender==='woman')+'"><span class="av">'+ic('i-woman','')+'</span>Woman<small>Extra safety &amp; comfort tips</small></button><button class="card" data-g="man" aria-pressed="'+(S.gender==='man')+'"><span class="av">'+ic('i-man','')+'</span>Man<small>Fast, flexible planning</small></button></div><button class="ghostlink" data-g="other">Prefer not to say</button>'},
 route:function(){return '<span class="eyebrow">Step 2 · The journey</span><h1>From <em>here</em> to <em>there.</em></h1><div class="route">'+fld('f','Starting point','e.g. Kochi',S.from,'<i class="dot"></i>','<button type="button" class="mini" id="gps" aria-label="Use my location" title="Use my location">'+ic('i-loc','')+'</button>')+'<ul class="sugs" id="sg-f" role="listbox"></ul>'+fld('t','Destination','e.g. Munnar',S.to,'<span class="pin">'+PINI+'</span>','')+'<ul class="sugs" id="sg-t" role="listbox"></ul><button type="button" class="sw" id="sw" aria-label="Swap start and destination">'+ic('i-swap','')+'</button></div><div class="chips" id="pop">'+['Munnar','Goa','Ladakh','Hampi','Varkala','Manali','Rishikesh'].map(function(p){return '<button class="chip">'+p+'</button>'}).join('')+'</div>'},
-days:function(){return '<span class="eyebrow">Step 3 · Duration</span><h1>How many <em>days</em> away?</h1><div class="counter"><button class="round" id="dm" aria-label="Fewer days">−</button><div class="big" id="dn">'+S.days+'<small>'+(S.days>1?'days':'day')+' · '+Math.max(S.days-1,0)+' night'+(S.days>2?'s':'')+'</small></div><button class="round" id="dp" aria-label="More days">+</button></div><div class="suns" id="suns"></div><input type="range" id="rg" min="1" max="30" value="'+S.days+'" aria-label="Number of days"><div class="chips">'+[1,2,3,5,7,10,14].map(function(n){return '<button class="chip" data-d="'+n+'">'+n+'d</button>'}).join('')+'</div><div class="field">'+ic('i-cal')+'<div class="fb"><label for="sd">Leaving on</label><input type="date" id="sd" min="'+iso(now)+'" value="'+S.start+'"></div></div>'},
+days:function(){return '<span class="eyebrow">Step 3 · Duration</span><h1>How many <em>days</em> away?</h1><div class="counter"><button class="round" id="dm" aria-label="Fewer days">−</button><div class="big" id="dn">'+S.days+'<small>'+(S.days>1?'days':'day')+' · '+Math.max(S.days-1,0)+' night'+(S.days>2?'s':'')+'</small></div><button class="round" id="dp" aria-label="More days">+</button></div><div class="suns" id="suns"></div><input type="range" id="rg" min="1" max="30" value="'+S.days+'" aria-label="Number of days"><div class="chips">'+[1,2,3,5,7,10,14].map(function(n){return '<button class="chip" data-d="'+n+'">'+n+'d</button>'}).join('')+'</div><button type="button" class="field dfield" id="sdb" aria-haspopup="dialog"><span class="ficon">'+ic('i-cal','')+'</span><span class="fb"><label>Leaving on</label><span class="dv" id="sdt">'+fmt(new Date(S.start+'T00:00'))+'</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>'},
 ride:function(){return '<span class="eyebrow">Step 4 · Travel type</span><h1>How are you <em>getting there?</em></h1><div class="rides">'+Object.keys(RIDES).map(function(k){return '<button class="ride" data-m="'+k+'" aria-pressed="'+(S.mode===k)+'">'+ic('i-'+k,'')+RIDES[k][0]+'<small>'+RIDES[k][1]+'</small></button>'}).join('')+'</div>'},
 care:function(){return '<span class="opt">Optional</span><h1>One <em>gentle</em> question.</h1><p class="sub">Are you on your period today, <b>'+fmt(now)+'</b>?</p><div class="care">'+ic('i-drop','')+'<span>We’ll plan clean-restroom stops, a slower pace and rest breaks. It’s private, skip it anytime.</span></div><div class="chips" id="pp"><button class="chip" data-p="yes" aria-pressed="'+(S.period==='yes')+'">Yes, I am</button><button class="chip" data-p="no" aria-pressed="'+(S.period==='no')+'">No</button><button class="chip" data-p="skip" aria-pressed="'+(S.period==='skip')+'">Prefer not to say</button></div><div id="pd" '+(S.period==='yes'?'':'hidden')+'><p class="sub" style="margin-bottom:8px">Which day? <i>(optional)</i></p><div class="chips">'+['1','2','3','4','5+'].map(function(d){return '<button class="chip" data-pd="'+d+'" aria-pressed="'+(S.pday===d)+'">Day '+d+'</button>'}).join('')+'</div></div>'},
 review:function(){var e=new Date(S.start+'T00:00');var r=new Date(e);r.setDate(r.getDate()+S.days-1);
@@ -458,7 +523,7 @@ review:function(){var e=new Date(S.start+'T00:00');var r=new Date(e);r.setDate(r
 };
 
 function bind(k){
- if(k==='who')qa('[data-g]').forEach(function(b){b.onclick=function(){S.gender=b.dataset.g;if(S.gender!=='woman'){S.period='';S.pday=''}render(true);setTimeout(go,380)}});
+ if(k==='who')qa('[data-g]').forEach(function(b){b.onclick=function(){S.gender=b.dataset.g;if(S.gender!=='woman'){S.period='';S.pday=''}render(true)}});
  if(k==='route'){var KEY={f:'from',t:'to'},LL={f:'fl',t:'tl'},fe=$('#f'),te=$('#t');
   var fieldOf=function(id){return $('#'+id).closest('.field')};
   var fill=function(){['f','t'].forEach(function(i){fieldOf(i).classList.toggle('filled',!!$('#'+i).value)})};
@@ -490,7 +555,7 @@ function bind(k){
     fetch('https://photon.komoot.io/reverse?lang=en&lat='+p.coords.latitude+'&lon='+p.coords.longitude).then(function(r){return r.json()}).then(function(j){var f=j.features&&j.features[0];return f?fmtP(f).name:'My location'}).catch(function(){return 'My location'}).then(function(n){fe.value=n;S.from=n;S.fl=ll;fill();hud();if(!S.to)te.focus()})},
     function(){b.style.opacity=1;msg('Couldn’t get your location. Check permissions.')},{timeout:8000})}}
  if(k==='days'){var set=function(n){S.days=Math.min(30,Math.max(1,n));$('#dn').innerHTML=S.days+'<small>'+(S.days>1?'days':'day')+' · '+Math.max(S.days-1,0)+' night'+(S.days>2?'s':'')+'</small>';$('#rg').value=S.days;var h='';for(var i=0;i<S.days;i++)h+='<i style="animation-delay:'+Math.min(i*15,300)+'ms"></i>';$('#suns').innerHTML=h;qa('[data-d]').forEach(function(c){c.setAttribute('aria-pressed',+c.dataset.d===S.days)});hud()};
-  $('#dm').onclick=function(){set(S.days-1)};$('#dp').onclick=function(){set(S.days+1)};$('#rg').oninput=function(){set(+this.value)};qa('[data-d]').forEach(function(c){c.onclick=function(){set(+c.dataset.d)}});$('#sd').onchange=function(){S.start=this.value||iso(now)};set(S.days)}
+  $('#dm').onclick=function(){set(S.days-1)};$('#dp').onclick=function(){set(S.days+1)};$('#rg').oninput=function(){set(+this.value)};qa('[data-d]').forEach(function(c){c.onclick=function(){set(+c.dataset.d)}});$('#sdb').onclick=openCal;set(S.days)}
  if(k==='ride')qa('[data-m]').forEach(function(b){b.onclick=function(){S.mode=b.dataset.m;qa('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});setMode(S.mode,true);hud();track()}});
  if(k==='care'){qa('[data-p]').forEach(function(b){b.onclick=function(){S.period=b.dataset.p;if(S.period!=='yes')S.pday='';qa('[data-p]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('#pd').hidden=S.period!=='yes'}});
   qa('[data-pd]').forEach(function(b){b.onclick=function(){S.pday=b.dataset.pd;qa('[data-pd]').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}})}
@@ -501,7 +566,7 @@ function valid(){var k=steps()[step];msg('');
  if(k==='route'){if(!S.from||!S.to){msg('Add both a start point and a destination.');return false}if(S.from.toLowerCase()===S.to.toLowerCase()){msg('Start and destination can’t be the same place.');return false}}
  if(k==='ride'&&!S.mode){msg('Choose how you’ll travel.');return false}return true}
 function render(keep){var a=steps(),k=a[step];$('#pane').innerHTML='<div class="pane">'+V[k]()+'</div>';if(keep)$('#pane').firstChild.style.animation='none';
- $('#bk').style.visibility=step?'visible':'hidden';var last=k==='review';$('#nxT').textContent=last?'Plan my route':k==='care'?(S.period?'Continue':'Skip'):'Continue';
+ $('#bk').style.visibility=step?'visible':'hidden';var last=k==='review';$('#nxT').textContent=last?'Plan my route':'Continue';$('.nav').classList.toggle('first',!step);
  $('#nx').querySelector('svg').innerHTML='<use href="#'+(last?'i-flight':'i-arrow')+'"/>';
  msg('');track();hud();bind(k);setMode(S.mode)}
 function go(){if(!valid()){var b=$('#nx');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
