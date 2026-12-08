@@ -246,8 +246,8 @@ var IC={2:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 
  0:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/><path d="M12 3V2"/></svg>'};
 var STAR='<span class="st"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></span>',
  LV=['No glare','Some glare','Most glare'],KD={W:'Window',A:'Aisle',M:'Middle'},SD={L:'left',R:'right',M:'centre'};
-var E,SEGS,BEST,reg,cur='bus',sel=null;
-function show(rt,res,noWx){E=res.E;SEGS=res.segs;
+var E,SEGS,BEST,reg,cur='bus',sel=null,SUN={L:0,R:0};
+function show(rt,res,noWx){E=res.E;SEGS=res.segs;SUN={L:res.mins.L>0,R:res.mins.R>0};
  var sum=E.L+E.R,diff=Math.abs(E.L-E.R);BEST=sum<.005?'X':diff<.03?'X':(E.L<E.R)!==(PREF==='sun')?'L':'R';
  var gl=SEGS.filter(function(s){return s.side!=='N'}),sn=function(s){return s==='L'?'left':'right'},txt='';
  if(!gl.length){var why=SEGS.map(function(s){return s.why}).filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i});txt='No direct sun glare expected'+(why.length?' ('+why.join(', ').toLowerCase()+')':'')+'. Any seat works.'}
@@ -269,12 +269,15 @@ function show(rt,res,noWx){E=res.E;SEGS=res.segs;
  $('tabs').querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-selected',String(b.dataset.v===cur));b.tabIndex=b.dataset.v===cur?0:-1});
  vehicle(cur);$('app').hidden=false;$('ld').classList.add('off')}
 
-function S(id,side,kind,o){var f={W:1,A:.3,M:.2}[kind],e=side==='M'?(E.L+E.R)/2:E[side],g=e*f,s={id:id,side:side,kind:kind,g:g,l:g>=.3?2:g>=.08?1:0};if(o)for(var k in o)s[k]=o[k];reg[id]=s;return s}
+function S(id,side,kind,o){var f={W:1,A:.3,M:.2}[kind],e=side==='M'?(E.L+E.R)/2:E[side],g=e*f,s={id:id,side:side,kind:kind,g:g,l:glv(g,side,f)};if(o)for(var k in o)s[k]=o[k];reg[id]=s;return s}
 function btn(s,pick){return'<button class="seat l'+s.l+(s.drv?' drvs':'')+'" data-id="'+s.id+'" aria-label="Seat '+s.id+', '+KD[s.kind].toLowerCase()+', '+LV[s.l].toLowerCase()+'">'+IC[s.l]+'<em>'+s.id+'</em>'+(s.id===pick?STAR:'')+'</button>'}
-function chrome(){var lb=E.L>0?(E.L<E.R?1:2):0,rb=E.R>0?1:0,wl=lvl(E.L),wr=lvl(E.R);
+function chrome(){var lb=E.L>0?(E.L<E.R?1:2):0,rb=E.R>0?1:0,wl=wlv('L'),wr=wlv('R');
  return'<div class="dir">▲ FRONT</div><i class="win L l'+wl+' l'+wl+'" style="background:'+wc(wl)+'"></i><i class="win R l'+wr+'" style="background:'+wc(wr)+'"></i>'+
  '<span class="sid L'+(BEST==='L'?' best':'')+'">'+IC[wl]+(BEST==='L'?'Best side':'Left')+'</span><span class="sid R'+(BEST==='R'?' best':'')+'">'+IC[wr]+(BEST==='R'?'Best side':'Right')+'</span><div class="rear">REAR</div>'}
 function lvl(e){return e>=.3?2:e>=.08?1:0}
+/* strong = enough sun over the trip; some glare = any direct sun on that window's side during the trip */
+function glv(g,side,f){return g>=.3?2:(g>=.08||(f===1&&SUN[side]))?1:0}
+function wlv(sd){return glv(E[sd],sd,1)}
 function wc(l){return l===2?'linear-gradient(var(--hi),#FF7A4D)':l===1?'var(--mid)':'var(--lo)'}
 function pickId(v){if(BEST==='X')return'';var L=BEST==='L';return v==='bus'?(L?'3A':'3D'):v==='car'?(L?'RL':'RR'):(L?'4A':'4E')}
 var WH='<div class="drv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5l6 .8M20.5 10.5l-6 .8M12 14.5V21"/></svg></div>';
