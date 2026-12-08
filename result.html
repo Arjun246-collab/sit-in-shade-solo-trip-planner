@@ -269,7 +269,7 @@ function show(rt,res,noWx){E=res.E;SEGS=res.segs;
  $('tabs').querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-selected',String(b.dataset.v===cur));b.tabIndex=b.dataset.v===cur?0:-1});
  vehicle(cur);$('app').hidden=false;$('ld').classList.add('off')}
 
-function S(id,side,kind,o){var f={W:1,A:.55,M:.4}[kind],e=side==='M'?(E.L+E.R)/2:E[side],g=e*f,s={id:id,side:side,kind:kind,g:g,l:g>=.3?2:g>=.08?1:0};if(o)for(var k in o)s[k]=o[k];reg[id]=s;return s}
+function S(id,side,kind,o){var f={W:1,A:.3,M:.2}[kind],e=side==='M'?(E.L+E.R)/2:E[side],g=e*f,s={id:id,side:side,kind:kind,g:g,l:g>=.3?2:g>=.08?1:0};if(o)for(var k in o)s[k]=o[k];reg[id]=s;return s}
 function btn(s,pick){return'<button class="seat l'+s.l+(s.drv?' drvs':'')+'" data-id="'+s.id+'" aria-label="Seat '+s.id+', '+KD[s.kind].toLowerCase()+', '+LV[s.l].toLowerCase()+'">'+IC[s.l]+'<em>'+s.id+'</em>'+(s.id===pick?STAR:'')+'</button>'}
 function chrome(){var lb=E.L>0?(E.L<E.R?1:2):0,rb=E.R>0?1:0,wl=lvl(E.L),wr=lvl(E.R);
  return'<div class="dir">▲ FRONT</div><i class="win L l'+wl+' l'+wl+'" style="background:'+wc(wl)+'"></i><i class="win R l'+wr+'" style="background:'+wc(wr)+'"></i>'+
