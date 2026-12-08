@@ -290,7 +290,14 @@ function lvl(e){return e>=.3?2:e>=.08?1:0}
 function glv(g,side,f){return g>=.3?2:(g>=.08||(f===1&&SUN[side]))?1:0}
 function wlv(sd){return glv(E[sd],sd,1)}
 function wc(l){return l===2?'linear-gradient(var(--hi),#FF7A4D)':l===1?'var(--mid)':'var(--lo)'}
-function pickId(v){if(BEST==='X')return'';var L=BEST==='L';return v==='bus'?(L?'3A':'3D'):v==='car'?(L?'RL':'RR'):(L?'4A':'4E')}
+/* best pick = the seat with the least glare on this vehicle: lowest level first, then lowest exposure, then nearest the front.
+   Middle seats are left out on the bus and train, and the driver's seat is never recommended. */
+function pickId(v){if(BEST==='X')return'';var c=[],r;
+ function add(id,side,kind){var f={W:1,A:.3,M:.2}[kind],e=side==='M'?(E.L+E.R)/2:E[side],g=e*f;c.push({id:id,l:glv(g,side,f),g:g})}
+ if(v==='bus'){for(r=1;r<=10;r++){add(r+'A','L','W');add(r+'B','L','A');add(r+'C','R','A');add(r+'D','R','W')}add('11A','L','W');add('11B','L','A');add('11D','R','A');add('11E','R','W')}
+ else if(v==='car'){add('FL','L','W');add('RL','L','W');add('RM','M','M');add('RR','R','W')}
+ else for(r=1;r<=9;r++){add(r+'A','L','W');add(r+'B','L','A');add(r+'C','R','A');add(r+'E','R','W')}
+ var b=c[0];c.forEach(function(x){if(x.l<b.l||(x.l===b.l&&x.g<b.g-1e-9))b=x});return b.id}
 var WH='<div class="drv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5l6 .8M20.5 10.5l-6 .8M12 14.5V21"/></svg></div>';
 function vehicle(v){cur=v;reg={};var pk=pickId(v),h='';
  if(v==='bus'){for(var r=1;r<=10;r++)h+='<div class="row" style="grid-template-columns:1fr 1fr 16px 1fr 1fr">'+btn(S(r+'A','L','W'),pk)+btn(S(r+'B','L','A'),pk)+'<span class="gap"></span>'+btn(S(r+'C','R','A'),pk)+btn(S(r+'D','R','W'),pk)+'</div>';
