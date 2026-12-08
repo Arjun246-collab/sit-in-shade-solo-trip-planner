@@ -168,43 +168,77 @@ function sunPos(ms,lat,lng){var lw=rad*-lng,phi=rad*lat,d=ms/864e5-.5+2440588-24
  return{az:Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi)),alt:Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H))}}
 function hav(a,b){var x=Math.sin((b[0]-a[0])*rad/2),y=Math.sin((b[1]-a[1])*rad/2),h=x*x+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*y*y;return 12742*Math.asin(Math.sqrt(h))}
 function bear(a,b){var p=a[0]*rad,q=b[0]*rad,g=(b[1]-a[1])*rad;return(Math.atan2(Math.sin(g)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(g))/rad+360)%360}
-function analyze(C,durS,depMs,cloud){
+
+/* Glare model. Everything below is derived from the actual sun vector and the bus heading.
+   No fixed "morning = east" rules and no altitude cut-off: a high sun only fades smoothly. */
+var GL={
+ fmin:.17,fspan:.54,   /* side-window alignment: none within ~10 deg of dead ahead/behind, full from ~45 deg to 135 deg */
+ galt:1.2,             /* altitude weight = cos(alt)^1.2: horizon sun 1.0, 30 deg .84, 57 deg .48, 70 deg .28, 80 deg .12 */
+ seen:.1,              /* a sample counts as direct sun on a side at or above this strength */
+ cloudK:.9,cloudP:1.6  /* cloud only dims the beam: strength x (1 - .9 x (cloud/100)^1.6) */
+};
+function exposure(alt,rel,cc){
+ var si=Math.abs(Math.sin(rel*rad)),fz=Math.min(1,Math.max(0,(si-GL.fmin)/GL.fspan)),
+  ga=Math.pow(Math.cos(Math.max(alt,0)*rad),GL.galt),
+  tr=cc==null?1:1-GL.cloudK*Math.pow(Math.min(100,Math.max(0,cc))/100,GL.cloudP);
+ return{x:fz*ga*tr,fz:fz,ga:ga,tr:tr}}
+/* C: [lat,lng] route points. durS: trip seconds. depMs: departure (UTC ms).
+   cloud(f,ms,df): cloud % at time-fraction f, clock ms and distance-fraction df, or null when unknown.
+   tc: optional cumulative seconds at each route point, so time maps to position without assuming constant speed. */
+function analyze(C,durS,depMs,cloud,tc){
  var cum=[0],i;for(i=1;i<C.length;i++)cum.push(cum[i-1]+hav(C[i-1],C[i]));var tot=cum[cum.length-1]||1;
- function pt(d){d=Math.max(0,Math.min(tot,d));var lo=0,hi=cum.length-1;while(lo<hi-1){var m=(lo+hi)>>1;if(cum[m]<=d)lo=m;else hi=m}var s=cum[hi]-cum[lo]||1,u=(d-cum[lo])/s,a=C[lo],b=C[hi];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
- var N=Math.min(240,Math.max(24,Math.round(durS/180))),dd=Math.min(1,tot*.02),L=0,R=0,cs=0,segs=[];
- for(i=0;i<=N;i++){var f=i/N,d=f*tot,p=pt(d),h=bear(pt(d-dd),pt(d+dd)),ms=depMs+f*durS*1e3,s=sunPos(ms,p[0],p[1]),alt=s.alt/rad,
-  sb=(s.az/rad+360+180)%360,rel=(((sb-h)%360)+540)%360-180,ar=Math.abs(rel),cc=cloud(f,ms),lvl=0,side='N',why='';cs+=cc;
-  if(alt<=0)why='Night';else if(cc>=85)why='Overcast';else if(ar<25||ar>155)why='Sun ahead or behind';else if(alt>65)why='Sun high overhead';
-  else{lvl=alt<=30?2:1;if(cc>=60)lvl--;if(lvl>0)side=rel>0?'R':'L';else why='Cloud cover'}
-  if(lvl>0){if(side==='L')L+=lvl;else R+=lvl}
-  var last=segs[segs.length-1];if(last&&last.side===side){last.t1=ms;if(lvl>last.mx)last.mx=lvl}else{if(last)last.t1=ms;segs.push({side:side,t0:ms,t1:ms,why:why,mx:lvl})}}
- var ch=true;while(ch&&segs.length>1){ch=false;for(var k=0;k<segs.length;k++){var g=segs[k];if(g.t1-g.t0<48e4){var nb=segs[k-1]||segs[k+1];nb.t0=Math.min(nb.t0,g.t0);nb.t1=Math.max(nb.t1,g.t1);nb.mx=Math.max(nb.mx,g.mx);segs.splice(k,1);ch=true;break}}
-  for(k=1;k<segs.length;k++)if(segs[k].side===segs[k-1].side){segs[k-1].t1=segs[k].t1;segs[k-1].mx=Math.max(segs[k-1].mx,segs[k].mx);segs.splice(k,1);k--}}
- return{segs:segs,E:{L:L/(2*(N+1)),R:R/(2*(N+1))},cloud:cs/(N+1),tot:tot}}
+ var T=(tc&&tc.length===C.length&&tc[tc.length-1]>0)?tc:cum,tt=T[T.length-1];
+ function seek(A,x){var lo=0,hi=A.length-1;while(lo<hi-1){var m=(lo+hi)>>1;if(A[m]<=x)lo=m;else hi=m}return lo}
+ function distAt(f){var x=Math.max(0,Math.min(1,f))*tt,lo=seek(T,x),hi=Math.min(lo+1,T.length-1),u=(x-T[lo])/((T[hi]-T[lo])||1);return cum[lo]+(cum[hi]-cum[lo])*Math.min(1,Math.max(0,u))}
+ function pt(d){d=Math.max(0,Math.min(tot,d));var lo=seek(cum,d),hi=Math.min(lo+1,cum.length-1),s=cum[hi]-cum[lo]||1,u=(d-cum[lo])/s,a=C[lo],b=C[hi];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+ var N=Math.min(240,Math.max(24,Math.round(durS/180))),dd=Math.min(1,tot*.02),L=0,R=0,cs=0,cn=0,segs=[];
+ for(i=0;i<=N;i++){var f=i/N,d=distAt(f),p=pt(d),h=bear(pt(d-dd),pt(d+dd)),ms=depMs+f*durS*1e3,s=sunPos(ms,p[0],p[1]),alt=s.alt/rad,
+  sb=(s.az/rad+360+180)%360,rel=(((sb-h)%360)+540)%360-180,cc=cloud(f,ms,d/tot),x=0,side='N',why='';
+  if(cc!=null){cs+=cc;cn++}
+  if(alt<-.5)why='Night';
+  else{var e=exposure(alt,rel,cc);
+   if(e.x>=GL.seen){x=e.x;side=rel>0?'R':'L'}
+   else why=e.fz<.25?'Sun ahead or behind':e.ga<.3?'Sun high overhead':e.tr<.6?'Cloud cover':'Weak sun'}
+  if(side==='L')L+=x;else if(side==='R')R+=x;
+  var last=segs[segs.length-1];
+  if(last&&last.side===side){last.t1=ms;if(x>last.mx)last.mx=x;if(alt<last.alt)last.alt=alt;last.wh[why]=(last.wh[why]||0)+1}
+  else{if(last)last.t1=ms;var wh={};wh[why]=1;segs.push({side:side,t0:ms,t1:ms,why:why,wh:wh,mx:x,alt:alt})}}
+ var ch=true;while(ch&&segs.length>1){ch=false;for(var k=0;k<segs.length;k++){var g=segs[k];if(g.t1-g.t0<36e4){var nb=segs[k-1]||segs[k+1];nb.t0=Math.min(nb.t0,g.t0);nb.t1=Math.max(nb.t1,g.t1);for(var w2 in g.wh)nb.wh[w2]=(nb.wh[w2]||0)+g.wh[w2];nb.mx=Math.max(nb.mx,g.mx);nb.alt=Math.min(nb.alt,g.alt);segs.splice(k,1);ch=true;break}}
+  for(k=1;k<segs.length;k++)if(segs[k].side===segs[k-1].side){for(var w in segs[k].wh)segs[k-1].wh[w]=(segs[k-1].wh[w]||0)+segs[k].wh[w];segs[k-1].t1=segs[k].t1;segs[k-1].mx=Math.max(segs[k-1].mx,segs[k].mx);segs[k-1].alt=Math.min(segs[k-1].alt,segs[k].alt);segs.splice(k,1);k--}}
+ var mins={L:0,R:0};segs.forEach(function(g){if(g.side!=='N')mins[g.side]+=(g.t1-g.t0)/6e4;var best=-1;for(var w in g.wh)if(g.wh[w]>best){best=g.wh[w];g.why=w}});
+ return{segs:segs,E:{L:L/(N+1),R:R/(N+1)},mins:mins,cloud:cn?cs/cn:null,unk:1-cn/(N+1),tot:tot}}
 //</core>
 
 /* ---- inputs ---- */
 var Q=new URLSearchParams(location.search),ok=['fa','fo','ta','to','d','t'].every(function(k){return Q.get(k)});
 if(!ok){$('ld').classList.add('off');$('err').hidden=false;return}
-var F=[+Q.get('fa'),+Q.get('fo')],TT=[+Q.get('ta'),+Q.get('to')],FN=Q.get('fn')||'Start',TN=Q.get('tn')||'Destination',DS=Q.get('d'),TM=Q.get('t'),OFF=0;
+var F=[+Q.get('fa'),+Q.get('fo')],TT=[+Q.get('ta'),+Q.get('to')],FN=Q.get('fn')||'Start',TN=Q.get('tn')||'Destination',DS=Q.get('d'),TM=Q.get('t'),OFF=0,DUR=+Q.get('dur')||0,DUREST=!(+Q.get('dur')),PREF=Q.get('pref');
 function jget(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function say(m){$('ldt').textContent=m}
-function wx(ll){return jget('https://api.open-meteo.com/v1/forecast?latitude='+ll[0]+'&longitude='+ll[1]+'&hourly=cloud_cover&timezone=auto&forecast_days=16').catch(function(){return null})}
-function route(){return jget('https://router.project-osrm.org/route/v1/driving/'+F[1]+','+F[0]+';'+TT[1]+','+TT[0]+'?overview=full&geometries=geojson').then(function(j){var r=j.routes[0];return{C:r.geometry.coordinates.map(function(c){return[c[1],c[0]]}),s:r.duration,km:r.distance/1e3,fb:0}})
- .catch(function(){var k=hav(F,TT);return{C:[F,TT],s:k/60*3600,km:k,fb:1}})}
+function wxMany(p){return jget('https://api.open-meteo.com/v1/forecast?latitude='+p.map(function(a){return a[0].toFixed(3)}).join(',')+'&longitude='+p.map(function(a){return a[1].toFixed(3)}).join(',')+'&hourly=cloud_cover&timezone=auto&forecast_days=16').then(function(j){var a=Array.isArray(j)?j:[j];a.forEach(function(w){var m={};w.hourly.time.forEach(function(t,i){m[t]=i});w.ix=m});return a}).catch(function(){return null})}
+/* cloud % at one forecast point, interpolated between the two surrounding hours; null if the forecast does not cover that time */
+function cc1(w,ms){if(!w||!w.ix)return null;var tl=ms+w.utc_offset_seconds*1e3,h=Math.floor(tl/36e5)*36e5,i=w.ix[new Date(h).toISOString().slice(0,13)+':00'];if(i===undefined)return null;var a=w.hourly.cloud_cover[i],b=w.hourly.cloud_cover[i+1];if(a==null)return null;return b==null?a:a+(b-a)*(tl-h)/36e5}
+/* cloud % along the route: blends the forecast points either side of the current position, hour by hour */
+function cloudAt(W,ms,df){if(!W||!W.length)return null;var n=W.length-1;if(n<1)return cc1(W[0],ms);var x=Math.max(0,Math.min(1,df))*n,i=Math.min(n-1,Math.floor(x)),u=x-i,a=cc1(W[i],ms),b=cc1(W[i+1],ms);if(a==null)return b;if(b==null)return a;return a+(b-a)*u}
+function along(C,fr){var cum=[0],i;for(i=1;i<C.length;i++)cum.push(cum[i-1]+hav(C[i-1],C[i]));var tot=cum[cum.length-1]||1;return fr.map(function(f){var d=f*tot,lo=0,hi=cum.length-1;while(lo<hi-1){var m=(lo+hi)>>1;if(cum[m]<=d)lo=m;else hi=m}var s=cum[hi]-cum[lo]||1,u=Math.min(1,Math.max(0,(d-cum[lo])/s)),a=C[lo],b=C[hi];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]})}
+function route(){return jget('https://router.project-osrm.org/route/v1/driving/'+F[1]+','+F[0]+';'+TT[1]+','+TT[0]+'?overview=full&geometries=geojson&annotations=duration').then(function(j){var r=j.routes[0],C=r.geometry.coordinates.map(function(c){return[c[1],c[0]]}),tc=null;
+  try{var d=r.legs[0].annotation.duration;if(d.length===C.length-1){tc=[0];d.forEach(function(x,i){tc.push(tc[i]+x)})}}catch(e){}
+  return{C:C,tc:tc,s:r.duration,km:r.distance/1e3,fb:0}})
+ .catch(function(){var k=hav(F,TT);return{C:[F,TT],tc:null,s:k/60*3600,km:k,fb:1}})}
 function tl(ms){var d=new Date(ms+OFF*1e3),h=d.getUTCHours();return((h+11)%12+1)+':'+p2(d.getUTCMinutes())+' '+(h<12?'AM':'PM')}
 function rg(a,b){return tl(a)+' – '+tl(b)}
 function dur(s){var m=Math.round(s/60);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m'}
 
 /* ---- run ---- */
 say('Finding your route…');
-Promise.all([route(),wx(F)]).then(function(r){var rt=r[0],W0=r[1];say('Checking the weather…');
- var a=rt.C,mid=a[Math.floor(a.length/2)];return Promise.all([wx(mid),wx(TT)]).then(function(w){return{rt:rt,W:[W0,w[0],w[1]]}})})
-.then(function(x){say('Tracking the sun…');var rt=x.rt,W=x.W,dt=DS.split('-'),tm=TM.split(':');
- OFF=W[0]?W[0].utc_offset_seconds:-new Date().getTimezoneOffset()*60;
- var dep=Date.UTC(+dt[0],dt[1]-1,+dt[2],+tm[0],+tm[1])-OFF*1e3,noWx=!W[0];
- var res=analyze(rt.C,rt.s,dep,function(f,ms){var w=W[f<.34?0:f<.67?1:2];if(!w)return 0;var i=w.hourly.time.indexOf(new Date(ms+w.utc_offset_seconds*1e3+18e5).toISOString().slice(0,13)+':00');if(i<0){noWx=true;return 0}return w.hourly.cloud_cover[i]||0});
- show(rt,res,noWx)}).catch(function(){$('ld').classList.add('off');$('err').hidden=false});
+route().then(function(rt){say('Checking the weather…');
+ return wxMany(along(rt.C,[0,.25,.5,.75,1])).then(function(W){return{rt:rt,W:W}})})
+.then(function(x){say('Tracking the sun…');var rt=x.rt,W=x.W,dt=DS.split('-'),tm=TM.split(':'),w0=W&&W[0];
+ OFF=w0?w0.utc_offset_seconds:-new Date().getTimezoneOffset()*60;
+ var dep=Date.UTC(+dt[0],dt[1]-1,+dt[2],+tm[0],+tm[1])-OFF*1e3;
+ if(DUR>0)rt.s=DUR*60;
+ var res=analyze(rt.C,rt.s,dep,function(f,ms,df){return cloudAt(W,ms,df)},rt.tc);
+ show(rt,res,res.unk)}).catch(function(){$('ld').classList.add('off');$('err').hidden=false});
 
 /* ---- render ---- */
 var IC={2:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -214,7 +248,7 @@ var STAR='<span class="st"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.
  LV=['No glare','Some glare','Most glare'],KD={W:'Window',A:'Aisle',M:'Middle'},SD={L:'left',R:'right',M:'centre'};
 var E,SEGS,BEST,reg,cur='bus',sel=null;
 function show(rt,res,noWx){E=res.E;SEGS=res.segs;
- var sum=E.L+E.R,diff=Math.abs(E.L-E.R);BEST=sum<.005?'X':diff<.03?'X':E.L<E.R?'L':'R';
+ var sum=E.L+E.R,diff=Math.abs(E.L-E.R);BEST=sum<.005?'X':diff<.03?'X':(E.L<E.R)!==(PREF==='sun')?'L':'R';
  var gl=SEGS.filter(function(s){return s.side!=='N'}),sn=function(s){return s==='L'?'left':'right'},txt='';
  if(!gl.length){var why=SEGS.map(function(s){return s.why}).filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i});txt='No direct sun glare expected'+(why.length?' ('+why.join(', ').toLowerCase()+')':'')+'. Any seat works.'}
  else if(gl.length>4)txt='The sun shifts sides '+(gl.length-1)+' times on this trip. See the timeline for each window.';
@@ -222,7 +256,7 @@ function show(rt,res,noWx){E=res.E;SEGS=res.segs;
  if(gl.length&&gl.length<=4)txt+='.';
  var dl=new Date(Date.UTC.apply(null,[+DS.split('-')[0],DS.split('-')[1]-1,+DS.split('-')[2]])).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
  var h1=BEST==='X'?(gl.length?'Either side, <b>sun shifts</b>':'Sit <b>anywhere</b>'):'Sit on the <b>'+(BEST==='L'?'left':'right')+'</b> side';
- $('hero').innerHTML='<p class="eyebrow"></p><h1>'+h1+'</h1><p class="why"></p><div class="chips"><span class="chip"><svg viewBox="0 0 24 24"><path d="M5 19c0-7 7-4 7-9 0-3 6-2 6-6"/><circle cx="5" cy="19" r="1.8"/><circle cx="18" cy="4" r="1.8"/></svg>'+Math.round(rt.km).toLocaleString()+' km</span><span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+dur(rt.s)+'</span><span class="chip"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 11 3.5 3.5 0 0 1 17 18z"/></svg>'+Math.round(res.cloud)+'% cloud</span></div>'+((rt.fb||noWx)?'<p class="warn">'+(rt.fb?'Route service unavailable, so a straight line was used. ':'')+(noWx?'Cloud data was not available, so clear skies were assumed. ':'')+'</p>':'')+'<p class="warn">Times shown in local time at the start.</p>';
+ $('hero').innerHTML='<p class="eyebrow"></p><h1>'+h1+'</h1><p class="why"></p><div class="chips"><span class="chip"><svg viewBox="0 0 24 24"><path d="M5 19c0-7 7-4 7-9 0-3 6-2 6-6"/><circle cx="5" cy="19" r="1.8"/><circle cx="18" cy="4" r="1.8"/></svg>'+Math.round(rt.km).toLocaleString()+' km</span><span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+(DUREST?'~':'')+dur(rt.s)+'</span><span class="chip"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 11 3.5 3.5 0 0 1 17 18z"/></svg>'+(res.cloud==null?'Cloud n/a':Math.round(res.cloud)+'% cloud')+'</span></div>'+((rt.fb||noWx>.05||DUREST)?'<p class="warn">'+(rt.fb?'Route service unavailable, so a straight line was used. ':'')+(noWx>.05?'Cloud data was missing for '+(noWx>.95?'this trip':'part of this trip')+', so glare is shown as if skies were clear. ':'')+(DUREST?'Trip time is estimated from driving time, and bus journeys can run longer. ':'')+'</p>':'')+'<p class="warn">Times shown in local time at the start.</p>';
  $('hero').querySelector('.eyebrow').textContent=FN+' → '+TN+' · '+dl+' · '+tl(Date.UTC(+DS.split('-')[0],DS.split('-')[1]-1,+DS.split('-')[2],+TM.split(':')[0],+TM.split(':')[1])-OFF*1e3);
  $('hero').querySelector('.why').textContent=txt;
  $('lg').innerHTML=[2,1,0].map(function(l){return'<span><i class="sw l'+l+'">'+IC[l]+'</i>'+LV[l]+'</span>'}).join('')+'<span><i class="sw" style="background:#FFD23F;color:#1B2430"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></i>Best pick</span>';
@@ -230,7 +264,7 @@ function show(rt,res,noWx){E=res.E;SEGS=res.segs;
  SEGS.forEach(function(s,i){var w=(s.t1-s.t0)/tot*100,nm=s.side==='L'?'Left':s.side==='R'?'Right':'No glare';bar+='<div class="s'+s.side+'" style="flex:'+w+';animation-delay:'+i*90+'ms" title="'+nm+'">'+(w>13?nm:'')+'</div>';
   var pos=(s.t0-SEGS[0].t0)/tot*100;if(pos-lp>14){tk+='<span style="left:'+pos+'%">'+tl(s.t0)+'</span>';lp=pos}});
  tk+='<span style="left:100%">'+tl(SEGS[SEGS.length-1].t1)+'</span>';
- var ls=SEGS.map(function(s){var c=s.side==='L'?'var(--cl)':s.side==='R'?'var(--cr)':'color-mix(in srgb,var(--ink) 25%,transparent)',t=s.side==='N'?'No glare':'Sun on the '+sn(s.side),sub=s.side==='N'?(s.why||'Low sun'):(s.mx>1?'Low, strong sun':'Higher, milder sun');return'<li><i style="background:'+c+'"></i><div><b>'+rg(s.t0,s.t1)+'</b><small>'+t+' · '+sub+'</small></div></li>'}).join('');
+ var ls=SEGS.map(function(s){var c=s.side==='L'?'var(--cl)':s.side==='R'?'var(--cr)':'color-mix(in srgb,var(--ink) 25%,transparent)',t=s.side==='N'?'No glare':'Sun on the '+sn(s.side),sub=s.side==='N'?(s.why||'Low sun'):(s.alt<20?'Low sun, strong glare':s.mx>=.5?'Direct sun':'Milder sun');return'<li><i style="background:'+c+'"></i><div><b>'+rg(s.t0,s.t1)+'</b><small>'+t+' · '+sub+' · '+dur((s.t1-s.t0)/1e3)+'</small></div></li>'}).join('');
  $('tl').innerHTML='<h2>Glare timeline</h2><p class="eyebrow" style="margin:0;text-transform:none;letter-spacing:0">Which side the sun hits, through your trip</p><div class="bar" role="img" aria-label="Glare timeline">'+bar+'</div><div class="ticks">'+tk+'</div><ul class="ls">'+ls+'</ul>';
  $('tabs').querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-selected',String(b.dataset.v===cur));b.tabIndex=b.dataset.v===cur?0:-1});
  vehicle(cur);$('app').hidden=false;$('ld').classList.add('off')}
