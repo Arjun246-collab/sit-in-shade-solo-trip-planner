@@ -456,6 +456,14 @@ var now=new Date();function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()
 function fmt(d,o){return d.toLocaleDateString('en-IN',o||{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
 var S={gender:'',from:'',to:'',fl:'',tl:'',days:3,start:iso(now),mode:'',period:'',pday:''};
 var step=0;
+/* coming back from the route page ("Edit trip"): restore the trip from the address, or from this tab's saved copy */
+(function(){var q=new URLSearchParams(location.search);if(q.get('edit')!=='1')return;var x=null;
+ if(q.get('mode')&&q.get('from')&&q.get('to')){x={};['gender','from','to','fl','tl','start','mode','period','pday'].forEach(function(k){x[k]=q.get(k)||''});x.days=+q.get('days')||3}
+ else{try{x=JSON.parse(sessionStorage.getItem('sis-solo')||'null')}catch(e){}}
+ if(!x||!x.mode||!x.from||!x.to)return;
+ for(var k in S)if(x[k]!==undefined&&x[k]!==null)S[k]=x[k];
+ S.days=Math.max(1,Math.min(60,+S.days||3));if(!S.start||S.start<iso(now))S.start=iso(now);
+ step=RIDES[S.mode]?steps().length-1:0})();
 
 /* theme */
 var metas={sunrise:'#FBF7EF',night:'#0D141C'};

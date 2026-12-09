@@ -207,7 +207,7 @@ select{border:0;border-radius:999px;padding:10px 14px;background:color-mix(in sr
 </head>
 <body>
 <header>
-<a class="back pill" href="solo-trip.html" aria-label="Back to trip planner"><i><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></i><span>Edit trip</span></a>
+<a class="back pill" id="editLink" href="solo-trip.html?edit=1" aria-label="Back to trip planner"><i><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></i><span>Edit trip</span></a>
 <div class="themes pill" role="group" aria-label="Theme"><button data-t="sunrise" aria-label="Light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button data-t="night" aria-label="Dark"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div>
 </header>
 <main>
@@ -223,9 +223,10 @@ select{border:0;border-radius:999px;padding:10px 14px;background:color-mix(in sr
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],p2=n=>(n<10?'0':'')+n,iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const inr=n=>'₹'+(Math.round(n/10)*10).toLocaleString('en-IN'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const Q=new URLSearchParams(location.search);
+const Q=new URLSearchParams(location.search),EDIT='solo-trip.html?edit=1&'+Q.toString();
 /* ONE trip model feeds every tab */
 const T={from:Q.get('from')||'Kochi',to:Q.get('to')||'Munnar',mode:Q.get('mode')||'car',days:Math.max(1,+Q.get('days')||3),start:Q.get('start')||iso(new Date()),tier:1,added:[],period:Q.get('period')==='yes',day:parseInt(Q.get('pday'))||1,women:Q.get('period')==='yes',veh:0,fl:Q.get('fl'),tl:Q.get('tl')};
+$('#editLink').href=EDIT;
 const KEY='sr-'+T.from+'-'+T.to,M={car:'Car',bike:'Bike',cycle:'Cycle',bus:'Bus',train:'Train',flight:'Flight'},ROAD=T.mode==='car'||T.mode==='bike',PET=105,NOW=new Date();
 let D={},map,L1,saved=new Set(JSON.parse(localStorage.getItem('sr-saved')||'[]'));
 /* theme */
@@ -368,7 +369,7 @@ async function details(n){const d=$('#dlg'),b=d.querySelector('div');b.innerHTML
  const rq=`[out:json][timeout:25];(nwr["amenity"~"fuel|hospital|police"]["name"](around:2500,${pts});nwr["amenity"="toilets"](around:2000,${pts});nwr["tourism"~"attraction|viewpoint"]["name"](around:5000,${pts});nwr["amenity"~"restaurant|cafe"]["name"](around:1500,${pts});nwr["tourism"~"hotel|guest_house"]["name"](around:2500,${pts}););out center 180;`;
  const [w,d,rt,rich]=await Promise.all([wx(b),op(dq,'d'),T.mode==='flight'?{e:[]}:op(rq,'r'),richDest(b)]);D.w=w;D.dest=merge(d.e.filter(e=>e.tags),rich);D.route=rt.e.filter(e=>e.tags);D.cached=d.c||rt.c;
  rHero();refresh();enrich();
- }catch(e){$('#hero').innerHTML='<h1>We could not plan that trip</h1><p>Check the places and your connection, then <a href="solo-trip.html">edit the trip</a>.</p>'}
+ }catch(e){$('#hero').innerHTML='<h1>We could not plan that trip</h1><p>Check the places and your connection, then <a href="'+EDIT+'">edit the trip</a>.</p>'}
  $('#ld').classList.add('off')})();
 })();
 </script>
