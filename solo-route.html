@@ -183,6 +183,64 @@ select{border:0;border-radius:999px;padding:10px 14px;background:color-mix(in sr
 /* ---------- period comfort (private, softer) ---------- */
 #p-pe .card{background:color-mix(in srgb,var(--rose) 8%,var(--surface))}
 
+/* ---------- travel cards: fuel gauge + ticket ---------- */
+.ico{width:24px;height:24px;flex:none}
+.tc{--fc:var(--teal);display:grid;grid-template-columns:118px minmax(0,1fr);position:relative;border-radius:30px;background:var(--surface);margin-bottom:18px;box-shadow:0 1px 0 var(--line),0 28px 56px -38px var(--sh);transition:transform .3s cubic-bezier(.3,1.3,.5,1),box-shadow .3s}
+.tc:hover{transform:translateY(-4px)}.tc.l1{--fc:var(--accent)}.tc.l2{--fc:var(--rose)}
+.tc.sel{box-shadow:0 0 0 2.5px var(--accent),0 30px 56px -34px var(--accent)}
+.tc-g{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:22px 8px;text-align:center;border-radius:30px 0 0 30px;background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 24%,var(--surface)),color-mix(in srgb,var(--fc) 6%,var(--surface)));border-right:2px dashed var(--line)}
+.tc-g::before,.tc-g::after{content:"";position:absolute;right:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}.tc-g::before{top:-13px}.tc-g::after{bottom:-13px}
+.pump{width:58px;height:66px;color:var(--ink)}.pump .po{stroke-width:2.2}.pump .pt{fill:var(--fc);stroke:none;opacity:.9;transform-box:fill-box;transform-origin:bottom;transform:scaleY(var(--lv,.5));animation:fillup 1.2s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fillup{from{transform:scaleY(0)}}
+.pump .pw{animation:slosh 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes slosh{50%{transform:translateX(2px)}}
+.tc-g b{font:700 28px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em}.tc-g b em{font-style:normal;font-size:.5em;margin-left:2px;opacity:.7}
+.tc-g small{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.35}
+.segs{display:flex;gap:3px}.segs i{width:10px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 14%,transparent)}.segs i.on{background:var(--fc)}
+.tc-b{padding:18px 20px 16px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.tc-h{display:flex;gap:12px;align-items:center}.tc-h>div{min-width:0}
+.tc-v{flex:none;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--fc) 18%,transparent)}.tc-v .ico{width:34px;height:34px;animation:idle 2.6s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-2px) rotate(-2.5deg)}}
+.tc-h small,.tk small.k{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tc-h h3{margin:0;font-size:19px;letter-spacing:-.02em;line-height:1.2}.tc-h p{margin:0;color:var(--muted);font-size:13px}.tc-h .badge{margin-left:auto;flex:none}
+.tc-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tc-s div{padding:9px 11px;border-radius:15px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tc-s small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.tc-s b{font:700 15px 'Space Grotesk',sans-serif;white-space:nowrap}
+.tc-r{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted)}.tc-r b{color:var(--ink);white-space:nowrap}
+.tc-f{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px dashed var(--line);padding-top:12px}
+.tc-f span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.tc-f b{font:700 28px 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.tk{--mc:var(--blue);position:relative;border-radius:30px;background:var(--surface);margin-bottom:20px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 28px 56px -38px var(--sh);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.tk:hover{transform:translateY(-4px)}.tk.bus{--mc:var(--teal)}.tk.train{--mc:var(--violet)}
+.tk-top{padding:18px 20px 16px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--mc) 26%,var(--surface)),var(--surface) 78%)}
+.tk-hd{display:flex;align-items:center;gap:13px}.tk-hd h3{margin:0;font-size:21px;letter-spacing:-.03em;line-height:1.15}.tk-hd .badge{margin-left:auto}
+.tk-ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--mc);color:#fff;box-shadow:0 12px 24px -10px var(--mc)}.tk-ic .ico{width:28px;height:28px;animation:idle 2.6s ease-in-out infinite}
+.tk.flight .tk-ic .ico{transform:rotate(0)}
+.tk-rt{display:flex;align-items:center;gap:10px}.tk-rt b{flex:none;max-width:36%;font:700 19px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}.tk-rt b small{display:block;font:700 10px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}.tk-rt b:last-child{text-align:right}
+.tk-ln{position:relative;flex:1;height:28px;min-width:40px}.tk-ln::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2.5px dotted color-mix(in srgb,var(--mc) 70%,transparent)}
+.tk-ln .ico{position:absolute;top:1px;left:0;width:26px;height:26px;padding:3px;border-radius:50%;background:var(--surface);color:var(--mc);animation:cruise 5s ease-in-out infinite alternate}
+.tk.flight .tk-ln .ico{rotate:90deg}@keyframes cruise{to{left:calc(100% - 26px)}}
+.tk-ch{display:flex;flex-wrap:wrap;gap:8px}.tk-ch .chip{font-size:12.5px;padding:6px 12px;background:color-mix(in srgb,var(--mc) 12%,transparent)}
+.tk-ft{list-style:none;margin:0;padding:16px 20px;display:grid;gap:8px;font-size:14px}.tk-ft li::before{content:"✓";color:var(--mc);font-weight:700;margin-right:9px}
+.tk-cut{position:relative;border-top:2px dashed var(--line);margin:0 22px}.tk-cut::before,.tk-cut::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}.tk-cut::before{left:-34px}.tk-cut::after{right:-34px}
+.tk-bt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 18px}.tk-bt b{display:block;font:700 28px 'Space Grotesk',sans-serif;letter-spacing:-.03em;line-height:1.1}
+.tk-bt small{display:block;color:var(--muted);font-size:12px}
+.tk .book{background:var(--mc);color:#fff;padding:13px 22px;font-size:15px;box-shadow:0 14px 26px -12px var(--mc)}.tk .book .ico{width:18px;height:18px}
+.blk{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;overflow-y:auto;background:color-mix(in srgb,var(--bg) 45%,rgba(10,14,20,.4));backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);animation:fadein .4s both}
+@keyframes fadein{from{opacity:0}}
+.bc{width:min(460px,100%);background:var(--surface);border-radius:34px;padding:30px 24px 22px;text-align:center;box-shadow:0 50px 100px -30px rgba(0,0,0,.5),0 0 0 1px var(--line);animation:bpop .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes bpop{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.bi{position:relative;width:96px;height:96px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--rose) 14%,transparent);color:var(--rose)}
+.bi::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--rose);opacity:.4;animation:ring 2.2s ease-out infinite}@keyframes ring{to{transform:scale(1.4);opacity:0}}
+.bi .ico{width:46px;height:46px;animation:bwob .9s .5s both}@keyframes bwob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.bi .sl{position:absolute;inset:0;width:100%;height:100%;stroke:var(--rose);stroke-width:4.5}.bi .sl path{stroke-dasharray:80;stroke-dashoffset:80;animation:draw .6s .35s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.be{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rose)}
+.bc h2{margin:6px 0 8px;font-size:26px;letter-spacing:-.035em;line-height:1.1}.bc p{margin:0 auto;color:var(--muted);max-width:38ch}
+.bn{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding:9px 14px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:13px;font-weight:600}.bn .ico{width:18px;height:18px}
+.bl{margin:22px 0 10px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.ba{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ba button{display:flex;align-items:center;gap:10px;text-align:left;padding:11px;border:0;border-radius:20px;background:var(--surface);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .2s}
+.ba button:hover{transform:translateY(-3px);box-shadow:0 0 0 2.5px var(--accent)}
+.ba i{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent)}.ba b{display:block;font-size:14.5px;line-height:1.2}.ba small{color:var(--muted);font-size:12px}
+@media(max-width:560px){.tc{grid-template-columns:92px minmax(0,1fr)}.pump{width:46px;height:54px}.tc-g b{font-size:23px}.tc-b{padding:16px 14px 14px}.tc-s b{font-size:13.5px}.tc-h .badge{display:none}.tk-rt b{font-size:16px}}
+
 /* ---------- loading, dialog, toast ---------- */
 .ld{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:16px;background:linear-gradient(180deg,var(--sky1),var(--bg));transition:opacity .5s}.ld.off{opacity:0;pointer-events:none}
 .orb{width:68px;height:68px;border-radius:50%;background:var(--sunbg);box-shadow:0 0 0 12px var(--halo),0 0 70px var(--accent);animation:bob 1.4s ease-in-out infinite}
@@ -248,6 +306,28 @@ async function route(a,b){if(T.mode==='flight'){const k=hav(a,b);return{poly:[a,
  try{const r=(await jget(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=simplified&geometries=geojson`)).routes[0],km=r.distance/1e3,sp={bike:45,cycle:15,bus:48,train:55}[T.mode];
   return{poly:r.geometry.coordinates.map(c=>[c[1],c[0]]),km:T.mode==='train'?km*1.1:km,min:T.mode==='car'?r.duration/60:(T.mode==='train'?km*1.1:km)/sp*60}}
  catch(e){const k=hav(a,b)*1.25;return{poly:[a,b],km:k,min:k/50*60,fb:1}}}
+async function roadCheck(a,b){try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=false`),j=await r.json().catch(()=>({})),k0=hav(a,b)*1.25;
+ if(j.code==='NoRoute'||j.code==='NoSegment')return{ok:false,km:k0,min:k0/50*60,why:'water'};
+ if(!r.ok||!j.routes)throw 0;const q=j.routes[0],sn=Math.max(...j.waypoints.map(w=>w.distance||0));
+ return{ok:sn>8000?false:true,km:q.distance/1e3,min:q.duration/60,why:sn>8000?'snap':''}}catch(e){const k=hav(a,b)*1.25;return{ok:null,km:k,min:k/50*60}}}
+const nr=(r,b)=>{if(!r||!r.t)return null;let best=null;r.e.forEach(e=>{if(!e.tags)return;const d=hav(b,P(e));if(!best||d<best.d)best={d,n:e.tags.name||e.tags['name:en']||'',c:e.tags.iata||''}});return best||{none:1}};
+/* which travel types can actually reach the destination */
+function avail(){const rd=D.road,A={},to=T.to,okR=rd.ok!==false,nrd='There is no drivable road between '+T.from+' and '+to+(rd.why==='snap'?'. It looks like an island or a remote area.':'. Water or closed terrain is in the way.');
+ ['car','bike','bus'].forEach(m=>A[m]={ok:okR,t:(m==='bus'?'No bus route to ':'No road route to ')+to,why:nrd});
+ const dd=Math.ceil(rd.km/70);A.cycle={ok:okR&&rd.km<=70*T.days,t:okR?'Too far to cycle in '+T.days+' day'+(T.days>1?'s':''):'No cycling route to '+to,why:okR?Math.round(rd.km)+' km is about '+dd+' days of riding at 70 km a day, and your trip is '+T.days+'.':nrd};
+ const a=D.air,s=D.stn;
+ A.flight={ok:!a||(!a.none&&a.d<=60),t:'No flights land near '+to,why:a&&!a.none?'The closest airport is a long way off, so the journey would not work as a flight.':'We found no airport within 150 km of '+to+'.',near:a&&!a.none?a:null,nm:'airport'};
+ A.train={ok:!s||(!s.none&&s.d<=25),t:'No railway reaches '+to,why:s&&!s.none?'The closest station is a long way off, so the journey would not work as a train trip.':'We found no railway station within 60 km of '+to+'.',near:s&&!s.none?s:null,nm:'station'};
+ return A}
+const IC={car:'<path d="M3 13l2-6h14l2 6M3 13v5h3M21 13v5h-3M3 13h18M6 18h12"/><circle cx="7.5" cy="15.5" r="1"/><circle cx="16.5" cy="15.5" r="1"/>',bike:'<circle cx="5" cy="16.5" r="3"/><circle cx="19" cy="16.5" r="3"/><path d="M8 16.5h4l3-6h-5l-1 2M15 10.5l2.5 6M14.5 10.5l-.7-3H17M7 11.5h4"/>',cycle:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6.5l3 7.5M9 9l3.5 7.5M15.5 9l-1.2-3H17M8 7.5h2.5"/>',bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r=".6"/><circle cx="16" cy="14.5" r=".6"/>',train:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".6"/><circle cx="15" cy="14" r=".6"/>',flight:'<path d="M21 15.5V14l-8-5V4.5a1.5 1.5 0 0 0-3 0V9l-8 5v1.5l8-2.5v4.5l-2 1.5V20l3.5-1 3.5 1v-1.5L13 17v-4z"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+const ico=(m,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${IC[m]}</svg>`;
+function block(){const A=D.acc,m=T.mode,x=A[m],alts=Object.keys(A).filter(k=>k!==m&&A[k].ok!==false),km=D.road.km,
+ est={car:D.road.min,bike:km/45*60,bus:km/48*60,cycle:km/15*60,train:km*1.1/55*60,flight:hav(D.ll.f,D.ll.t)/700*60+150},
+ near=x.near?`<div class="bn">${ico(m==='flight'?'flight':'train')}Nearest ${x.nm}: ${esc(x.near.n||'unnamed')}${x.near.c?' ('+esc(x.near.c)+')':''} · ${Math.round(x.near.d)} km away</div>`:'',
+ el=document.createElement('div');el.className='blk';el.id='blk';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','bt');
+ el.innerHTML=`<div class="bc"><div class="bi">${ico(m)}<svg class="sl" viewBox="0 0 96 96"><path d="M22 22L74 74" fill="none"/></svg></div><span class="be">${M[m]} isn’t available</span><h2 id="bt">${esc(x.t)}</h2><p>${esc(x.why)}</p>${near}${alts.length?`<p class="bl">Travel this way instead</p><div class="ba">${alts.map(k=>`<button data-m="${k}"><i>${ico(k)}</i><span><b>${M[k]}</b><small>about ${hm(est[k])} one way</small></span></button>`).join('')}</div>`:''}<a class="btn o" style="margin-top:18px" href="${EDIT}">Change destination</a></div>`;
+ document.body.appendChild(el);document.body.style.overflow='hidden';['#hero','.sheet','#tabs'].forEach(s=>{const n=$(s);if(n)n.inert=true});
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{Q.set('mode',b.dataset.m);location.search=Q.toString()});const f=el.querySelector('button,a');f&&f.focus()}
 async function wx(l){try{const j=await jget(`https://api.open-meteo.com/v1/forecast?latitude=${l[0]}&longitude=${l[1]}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16`),i=j.daily.time.indexOf(T.start);return i<0?null:{hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],rain:j.daily.precipitation_probability_max[i]}}catch(e){return null}}
 async function op(q,k){try{const j=await jget('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});try{localStorage.setItem(KEY+k,JSON.stringify({t:Date.now(),e:j.elements}))}catch(x){}return{e:j.elements,t:Date.now()}}
  catch(x){try{const c=JSON.parse(localStorage.getItem(KEY+k));if(c)return{e:c.e,t:c.t,c:1}}catch(y){}return{e:[],t:0}}}
@@ -289,11 +369,24 @@ function rSum(){$('#hT').textContent=hm(mins());const c=[0,1,2].map(calc),N=['Bu
  <div><h2 class="sh">Trip essentials</h2><ul class="ess"><li><i class="ei">📏</i><div><small>Distance</small><b>${Math.round(D.km).toLocaleString('en-IN')} km</b></div></li><li><i class="ei">⏱️</i><div><small>Time to reach</small><b>${hm(mins())}${T.added.length?' (incl. detours)':''}</b></div></li>${ROAD&&T.mode==='car'?`<li><i class="ei">🛣️</i><div><small>Tolls (both ways)</small><b>${inr(D.toll||D.km*2.8)}</b></div></li>`:''}<li><i class="ei">🗓️</i><div><small>Best time to travel</small><b>Oct–Mar · avoid peak monsoon</b></div></li><li><i class="ei">${wi}</i><div><small>Weather at ${esc(T.to)}</small><b>${w?Math.round(w.lo)+'–'+Math.round(w.hi)+'°C · '+w.rain+'% rain':'Forecast opens 16 days ahead'}</b></div></li><li><i class="ei">📄</i><div><small>Key documents</small><b>${docs.slice(0,4).join(' · ')}</b></div></li><li><i class="ei">⭐</i><div><small>Attractions</small><b>${T.added.length} added</b></div></li></ul></div></div><p class="note">Costs are estimates. See other tabs for details. Total = travel (return) + stay & food + attraction entry fees.</p>`;
  $$('.tier').forEach(b=>b.onclick=()=>{T.tier=+b.dataset.i;rSum();rSt()});cu()}
 function rTr(){const m=T.mode;let h='';
- if(ROAD){const o=VEH[m];h=`<p class="note">Petrol ≈ ${inr(PET)}/L (estimate · live price feed not connected)</p><div class="card"><div class="row"><b>Pick your own vehicle</b><select id="veh"><option value="0">Auto (by budget)</option>${o.map(v=>`<option value="${v[1]}"${T.veh==v[1]?' selected':''}>${v[0]} · ${v[1]} km/L</option>`).join('')}</select></div></div>`+[0,1,2].map(i=>{const t=travel(i);return `<div class="card"><h2>${['Low','Mid','High'][i]} · ${T.veh?'Your vehicle':o[i][0]}</h2>${t.rows.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="row"><b>Total</b><b>${inr(t.tot)}</b></div></div>`}).join('')}
- else if(m==='cycle'){const d=T.days,pd=Math.round(D.km/Math.max(1,d-1));h=`<div class="card"><h2>Cycling plan</h2>${travel(1).rows.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="row"><span>Suggested daily distance</span><b>~${Math.min(pd,70)} km/day</b></div></div><div class="card"><h2>Rest tips</h2><p>Rest 10 minutes every hour, carry 2 L of water, start before sunrise and avoid 12–3 PM heat. Plan overnight stops every 60–70 km.</p></div>`}
- else{const C={bus:['Ordinary','AC seater','Volvo sleeper'],train:['Sleeper (SL)','3rd AC (3A)','2nd AC (2A)'],flight:['Economy saver','Economy flex','Premium']},L={bus:['redBus','https://www.redbus.in'],train:['IRCTC','https://www.irctc.co.in'],flight:['Google Flights','https://www.google.com/travel/flights']}[m];
-  h=[0,1,2].map(i=>`<div class="card"><div class="row"><div><h2 style="margin:0">${C[m][i]}</h2><small>~${hm(D.min)} one way · live seats & fares on ${L[0]}</small></div><div style="text-align:right"><b class="num" style="font-size:22px">${inr(travel(i).tot)}</b><small style="display:block">return, est.</small></div></div><a class="btn" href="${L[1]}" target="_blank" rel="noopener">Book on ${L[0]}</a></div>`).join('')}
- $('#p-tr').innerHTML=h+fresh();const s=$('#veh');if(s)s.onchange=()=>{T.veh=+s.value;refresh()}}
+ if(ROAD){const o=VEH[m],k=D.km*2,ls=[0,1,2].map(i=>k/o[i][1]),mx=Math.max(...ls);
+  h=`<p class="note">Petrol ≈ ${inr(PET)}/L (estimate · live price feed not connected)</p>`+[0,1,2].map(i=>{const t=travel(i),p=o[i][0].split(' · '),l=ls[i],lv=Math.max(.14,l/mx),on=Math.max(1,Math.round(lv*5));
+   return `<article class="tc l${i}${T.tier===i?' sel':''}" style="--lv:${lv.toFixed(2)}"><div class="tc-g"><svg class="pump" viewBox="0 0 52 60" aria-hidden="true"><rect class="po" x="5" y="5" width="28" height="48" rx="6"/><rect class="pt" x="9" y="20" width="20" height="29" rx="3"/><path class="pw" d="M9 16h20" stroke-width="3"/><path d="M33 17h4a4 4 0 0 1 4 4v18a3.5 3.5 0 0 0 7 0V22l-5-5M2 53h34"/></svg><b>${l.toFixed(1)}<em>L</em></b><small>fuel needed<br>return trip</small><span class="segs">${[1,2,3,4,5].map(n=>`<i${n<=on?' class="on"':''}></i>`).join('')}</span></div>
+   <div class="tc-b"><div class="tc-h"><span class="tc-v">${ico(m)}</span><div><small class="k">${['Low','Mid','High'][i]} engine</small><h3>${p[0]}</h3><p>${p[1]||''}</p></div>${T.tier===i?'<span class="badge">Your style</span>':''}</div>
+   <div class="tc-s"><div><small>Mileage</small><b>${o[i][1]} km/L</b></div><div><small>Distance</small><b>${Math.round(k).toLocaleString('en-IN')} km</b></div><div><small>Petrol</small><b>${inr(PET)}/L</b></div></div>
+   ${t.rows.map(r=>`<div class="tc-r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="tc-f"><span>Total</span><b>${inr(t.tot)}</b></div></div></article>`}).join('')}
+ else if(m==='cycle'){const d=T.days,pd=Math.round(D.km/Math.max(1,d-1)),t=travel(1);h=`<article class="tc l0"><div class="tc-g"><span class="tc-v" style="width:64px;height:64px">${ico('cycle')}</span><b>0<em>L</em></b><small>fuel needed<br>pedal power</small></div><div class="tc-b"><div class="tc-h"><div><small class="k">Cycling plan</small><h3>${Math.round(D.km)} km one way</h3><p>~${Math.min(pd,70)} km a day suggested</p></div></div>${t.rows.map(r=>`<div class="tc-r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="tc-f"><span>Total</span><b>${inr(t.tot)}</b></div></div></article><div class="card"><h2>Rest tips</h2><p>Rest 10 minutes every hour, carry 2 L of water, start before sunrise and avoid 12–3 PM heat. Plan overnight stops every 60–70 km.</p></div>`}
+ else{const C={bus:['Ordinary','AC seater','Volvo sleeper'],train:['Sleeper (SL)','3rd AC (3A)','2nd AC (2A)'],flight:['Economy saver','Economy flex','Premium']}[m],
+  F={bus:[['Non-AC seats','Most frequent departures','Lowest fare'],['AC seater','Push-back seats','Charging point'],['Volvo sleeper','Berth with blanket','Best for overnight']],train:[['Open windows & scenery','Reserved berth','Lowest fare'],['Bedding included','Overnight friendly','Charging point'],['Curtains & reading light','Quieter coaches','Fewer berths per bay']],flight:[['7 kg cabin bag','Pay for check-in bag','Cheapest fare'],['15 kg check-in bag','Meal on board','Free changes (fee applies)'],['Priority boarding','25 kg check-in bag','Lounge access']]}[m],
+  B=['Cheapest','Popular','Comfort'],
+  L={bus:['redBus','https://www.redbus.in/bus-tickets/'+encodeURIComponent(T.from.toLowerCase().replace(/\s+/g,'-'))+'-to-'+encodeURIComponent(T.to.toLowerCase().replace(/\s+/g,'-'))],train:['IRCTC','https://www.irctc.co.in'],flight:['Google Flights','https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+T.from+' to '+T.to+' on '+T.start)]}[m],
+  nx=m==='flight'?D.air:m==='train'?D.stn:null,nl=nx&&!nx.none?`<span class="chip">${ico('pin')}${m==='flight'?'Lands at':'Arrive at'} ${esc(nx.n||'nearest '+(m==='flight'?'airport':'station'))}${nx.c?' ('+esc(nx.c)+')':''} · ${Math.round(nx.d)} km from ${esc(T.to)}</span>`:'';
+  h=`<p class="note">Fares are estimates. Live seats and prices are on ${L[0]}.</p>`+[0,1,2].map(i=>`<article class="tk ${m}"><div class="tk-top"><div class="tk-hd"><span class="tk-ic">${ico(m)}</span><div><small class="k">${M[m]} · class</small><h3>${C[i]}</h3></div><span class="badge">${B[i]}</span></div>
+   <div class="tk-rt"><b><small>From</small>${esc(T.from)}</b><span class="tk-ln">${ico(m)}</span><b><small>To</small>${esc(T.to)}</b></div>
+   <div class="tk-ch"><span class="chip">⏱ ~${hm(D.min)} one way</span><span class="chip">📏 ${Math.round(D.km).toLocaleString('en-IN')} km</span>${nl}</div></div>
+   <ul class="tk-ft">${F[i].map(f=>`<li>${f}</li>`).join('')}</ul><div class="tk-cut"></div>
+   <div class="tk-bt"><div><b>${inr(travel(i).tot)}</b><small>return · estimate</small></div><a class="btn book" href="${L[1]}" target="_blank" rel="noopener">Book on ${L[0]} ${ico('arrow')}</a></div></article>`).join('')}
+ $('#p-tr').innerHTML=h+fresh()}
 function hot(e){const t=e.tags,s=+t.stars||0;return(s>=4||t.tourism==='resort')?2:(t.tourism==='hostel'||t.tourism==='guest_house'||s&&s<=2)?0:1}
 function rst(e){const t=e.tags;return t.amenity==='fast_food'||t.amenity==='cafe'?0:(+t.stars>=4||/fine/.test(t.cuisine||''))?2:1}
 let stv='h';
@@ -362,13 +455,13 @@ async function details(n){const d=$('#dlg'),b=d.querySelector('div');b.innerHTML
 /* ---------- boot ---------- */
 (async()=>{try{
  const [a,b]=await Promise.all([geo(T.from,T.fl),geo(T.to,T.tl)]);D.ll={f:a,t:b};
- $('#ldt').textContent='Finding your route…';const r=await route(a,b);Object.assign(D,r);D.cum=[0];for(let i=1;i<D.poly.length;i++)D.cum.push(D.cum[i-1]+hav(D.poly[i-1],D.poly[i]));D.cum=D.cum.map(x=>x*(D.km/(D.cum[D.cum.length-1]||1)));
+ $('#ldt').textContent='Finding your route…';const aqA=`[out:json][timeout:25];nwr["aeroway"="aerodrome"]["iata"](around:150000,${b});out center tags 40;`,aqS=`[out:json][timeout:25];nwr["railway"="station"]["name"](around:60000,${b});out center tags 250;`;const [r,apx,stx,rc]=await Promise.all([route(a,b),op(aqA,'ap'),op(aqS,'st'),roadCheck(a,b)]);D.road=rc;D.air=nr(apx,b);D.stn=nr(stx,b);D.acc=avail();Object.assign(D,r);D.cum=[0];for(let i=1;i<D.poly.length;i++)D.cum.push(D.cum[i-1]+hav(D.poly[i-1],D.poly[i]));D.cum=D.cum.map(x=>x*(D.km/(D.cum[D.cum.length-1]||1)));
  $('#ldt').textContent='Finding stays, stops and sights…';
  const pts=[];const n=Math.min(14,D.poly.length);for(let i=0;i<n;i++)pts.push(D.poly[Math.round(i*(D.poly.length-1)/Math.max(1,n-1))].map(x=>x.toFixed(4)).join(','));
  const dq=`[out:json][timeout:25];(nwr["tourism"~"attraction|viewpoint|museum|zoo|theme_park|aquarium"]["name"](around:15000,${b});nwr["historic"]["name"](around:15000,${b});nwr["natural"="beach"]["name"](around:20000,${b});nwr["amenity"="place_of_worship"]["name"]["wikidata"](around:12000,${b});nwr["tourism"~"hotel|guest_house|hostel|resort"]["name"](around:8000,${b});nwr["amenity"~"restaurant|cafe|fast_food"]["name"](around:5000,${b}););out center 160;`;
  const rq=`[out:json][timeout:25];(nwr["amenity"~"fuel|hospital|police"]["name"](around:2500,${pts});nwr["amenity"="toilets"](around:2000,${pts});nwr["tourism"~"attraction|viewpoint"]["name"](around:5000,${pts});nwr["amenity"~"restaurant|cafe"]["name"](around:1500,${pts});nwr["tourism"~"hotel|guest_house"]["name"](around:2500,${pts}););out center 180;`;
  const [w,d,rt,rich]=await Promise.all([wx(b),op(dq,'d'),T.mode==='flight'?{e:[]}:op(rq,'r'),richDest(b)]);D.w=w;D.dest=merge(d.e.filter(e=>e.tags),rich);D.route=rt.e.filter(e=>e.tags);D.cached=d.c||rt.c;
- rHero();refresh();enrich();
+ rHero();refresh();enrich();if(D.acc[T.mode]&&D.acc[T.mode].ok===false)block();
  }catch(e){$('#hero').innerHTML='<h1>We could not plan that trip</h1><p>Check the places and your connection, then <a href="'+EDIT+'">edit the trip</a>.</p>'}
  $('#ld').classList.add('off')})();
 })();
